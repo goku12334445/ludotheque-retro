@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludothèque rétro</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#e7e5dc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span>Ludothèque rétro</span>
+  </a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Chercher un jeu…" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="Rechercher un jeu">
+    <button class="search-clear" id="searchClear" type="button" aria-label="Effacer la recherche" hidden>×</button>
+  </div>
+  <button class="btn" id="btnPhone" type="button">Sur le téléphone</button>
+  <div class="bar-actions">
+    <button class="btn" id="btnSync" type="button" title="Recevoir ou partager la collection">⇄ Synchroniser</button>
+    <button class="btn" id="btnFolder" type="button">Ouvrir le dossier</button>
+    <button class="btn" id="btnMusic" type="button" aria-pressed="false" title="Choisir la musique et le volume">♫ Musique</button>
+    <button class="btn" id="btnIntroSound" type="button" aria-pressed="true" title="Coupe uniquement le son des vidéos de démarrage">♪ Intro : on</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="dock" id="dock" aria-label="Navigation mobile">
+  <a class="dock-btn" id="dockHome" href="#/" aria-label="Accueil">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3z"/></svg>
+    <span>Accueil</span>
+  </a>
+  <button class="dock-btn" id="dockSearch" type="button" aria-label="Rechercher">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <span>Chercher</span>
+  </button>
+  <button class="dock-add" id="btnQuickAdd" type="button" aria-label="Ajouter un jeu ou une console" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button class="dock-btn" id="dockSync" type="button" aria-label="Synchroniser">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+    <span>Sync</span>
+  </button>
+  <button class="dock-btn" id="dockMore" type="button" aria-label="Plus d’options">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <span>Plus</span>
+  </button>
+</nav>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="foot-brand"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ludothèque rétro</span>
+    <span class="foot-note" id="footNote">Collection locale — tes données restent sur cet ordinateur.</span>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <form id="form" autocomplete="off">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">Nouveau jeu</h2>
+      <button class="dlg-x" type="button" data-close="dlg" aria-label="Fermer">×</button>
+    </div>
+
+    <div class="photo-zone" id="drop" tabindex="0">
+      <img id="preview" alt="" hidden>
+      <p id="dropHint">Glisse une image ici, colle-la (Ctrl+V) ou</p>
+      <div class="photo-actions">
+        <label class="btn small only-touch" for="photoCam">Prendre une photo</label>
+        <label class="btn small" for="photoFile">Choisir une photo</label>
+        <button class="btn small" id="btnCrop" type="button" hidden>Recadrer</button>
+        <button class="btn small sq" id="btnRotL" type="button" title="Tourner à gauche" aria-label="Tourner la photo à gauche" hidden>↺</button>
+        <button class="btn small sq" id="btnRotR" type="button" title="Tourner à droite" aria-label="Tourner la photo à droite" hidden>↻</button>
+        <button class="btn small" id="btnRecut" type="button" hidden>Détourer</button>
+        <button class="btn small" id="btnClearPhoto" type="button" hidden>Retirer</button>
+      </div>
+      <input id="photoFile" type="file" accept="image/*" hidden>
+      <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+      <label class="check"><input type="checkbox" id="cutToggle" checked> Détourer le jeu automatiquement</label>
+      <p class="photo-status" id="photoStatus" role="status"></p>
+    </div>
+
+    <div class="crop" id="crop" hidden>
+      <p class="crop-help">Fais glisser la photo, puis zoome pour cadrer le jeu.</p>
+      <div class="crop-view" id="cropView"><img id="cropImg" alt=""></div>
+      <label class="crop-zoom">Zoom <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+      <div class="photo-actions">
+        <button class="btn small" id="cropReset" type="button">Recentrer</button>
+        <button class="btn small" id="cropCancel" type="button">Annuler</button>
+        <button class="btn small primary" id="cropApply" type="button">Valider le cadrage</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <label class="full">Titre
+        <input name="titre" required maxlength="120">
+      </label>
+      <div class="field-tools full">
+        <button class="btn small primary" id="btnFormLookup" type="button">Chercher en ligne</button>
+      </div>
+      <label>Console
+        <select name="console" required></select>
+      </label>
+      <label>État
+        <select name="etat"></select>
+      </label>
+      <fieldset class="full">
+        <legend>Note</legend>
+        <div id="stars" class="stars"></div>
+      </fieldset>
+      <label class="check full">
+        <input type="checkbox" name="notice"> Notice présente
+      </label>
+      <label class="full">Description
+        <textarea name="description" rows="3" maxlength="2000"></textarea>
+      </label>
+    </div>
+
+    <p class="form-msg" id="formMsg" role="alert" hidden></p>
+
+    <div class="dlg-actions">
+      <button class="btn danger" id="btnDelete" type="button" hidden>Supprimer</button>
+      <span class="spacer"></span>
+      <button class="btn" id="btnCancel" type="button">Annuler</button>
+      <button class="btn primary" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConsole">
+  <form id="formConsole" autocomplete="off">
+    <div class="dlg-head">
+      <h2>Nouvelle console</h2>
+      <button class="dlg-x" type="button" data-close="dlgConsole" aria-label="Fermer">×</button>
+    </div>
+    <label>Nom de la console
+      <input name="name" required maxlength="60" placeholder="ex : Vectrex">
+    </label>
+    <div class="dlg-actions">
+      <span class="spacer"></span>
+      <button class="btn" id="btnCancelConsole" type="button">Annuler</button>
+      <button class="btn primary" type="submit">Créer le dossier</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPhone">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <h2>Utiliser sur le téléphone</h2>
+      <button class="dlg-x" type="button" data-close="dlgPhone" aria-label="Fermer">×</button>
+    </div>
+    <p id="phoneHelp">Le PC reste le serveur : le téléphone ouvre la même ludothèque (photos, fiches, tri, tout). Même Wi-Fi obligatoire. Scanne ce code avec l’appareil photo du téléphone.</p>
+    <div class="qr" id="qr"></div>
+    <p class="url" id="phoneUrl"></p>
+    <p class="phone-status" id="phoneStatus"></p>
+    <p class="phone-warn">Quiconque a ce lien peut modifier ta ludothèque : ne le partage pas, et évite les Wi-Fi publics. Il s’éteint tout seul au bout de 8 h.</p>
+    <div class="dlg-actions">
+      <button class="btn danger" id="btnPhoneStop" type="button">Désactiver</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnPhoneClose" type="button">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgSync">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <h2>Synchroniser</h2>
+      <button class="dlg-x" type="button" data-close="dlgSync" aria-label="Fermer">×</button>
+    </div>
+    <p class="sync-lead">Récupère les jeux et photos qui manquent sur cet appareil, ou partage ta collection avec un autre appareil.</p>
+    <div class="sync-tabs" role="tablist" aria-label="Synchronisation">
+      <button type="button" role="tab" data-sync-tab="recv" aria-selected="true">Recevoir</button>
+      <button type="button" role="tab" data-sync-tab="send" aria-selected="false">Partager</button>
+    </div>
+    <div class="sync-grid" id="syncGrid" data-tab="recv">
+      <section class="sync-card" id="syncRecv">
+        <h3>Recevoir</h3>
+        <p>Scanne le QR affiché sur l’autre appareil, ou importe une sauvegarde.</p>
+        <div class="sync-actions">
+          <label class="btn" for="syncScan">Scanner un QR</label>
+          <input id="syncScan" type="file" accept="image/*" hidden>
+          <label class="btn" for="syncImport">Importer un fichier</label>
+          <input id="syncImport" type="file" accept="application/json,.json" hidden>
+        </div>
+        <label class="sync-url">Lien affiché
+          <input id="syncUrl" type="url" inputmode="url" placeholder="http://192.168.…/api/export?t=…" autocomplete="off">
+        </label>
+        <button class="btn small" id="syncGo" type="button">Télécharger depuis ce lien</button>
+      </section>
+      <section class="sync-card" id="syncSend">
+        <h3>Partager</h3>
+        <p id="syncShareHelp">Affiche un QR : l’autre appareil scanne et récupère les jeux et photos qui lui manquent.</p>
+        <div class="qr sync-qr" id="syncQr" role="img" aria-label="QR de partage"></div>
+        <p class="url" id="syncUrlOut"></p>
+        <div class="sync-actions">
+          <button class="btn" id="syncShare" type="button">Afficher le QR</button>
+          <button class="btn small" id="syncCopy" type="button" hidden>Copier le lien</button>
+          <button class="btn" id="syncExport" type="button">Exporter un fichier</button>
+        </div>
+      </section>
+    </div>
+    <p class="sync-msg" id="syncMsg" role="status" hidden></p>
+    <div class="dlg-actions">
+      <span class="spacer"></span>
+      <button class="btn primary" id="syncClose" type="button">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgMusic">
+  <div class="dlg-body">
+    <div class="music-head">
+      <h2>Musique</h2>
+      <div class="music-head-btns">
+        <button class="btn small" id="mToggle" type="button" aria-pressed="false">Activer la musique</button>
+        <button class="dlg-x" type="button" data-close="dlgMusic" aria-label="Fermer">×</button>
+      </div>
+    </div>
+    <div class="music-vol">
+      <label for="mVol">Volume</label>
+      <input id="mVol" type="range" min="0" max="100" step="1" value="45">
+      <output id="mVolN" for="mVol">45 %</output>
+    </div>
+    <div id="mList" class="m-list" role="radiogroup" aria-label="Choisir une musique"></div>
+    <p class="music-note">Chiptunes libres sous CC0 (OpenGameArt : MintoDog, Juhani Junkala, Sygil, Fupi). Les compositions maison sont synthétisées en direct par le navigateur.</p>
+    <div class="dlg-actions">
+      <span class="spacer"></span>
+      <button class="btn primary" id="mClose" type="button">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgQuick">
+  <div class="dlg-head">
+    <h2>Ajouter</h2>
+    <button class="dlg-x" type="button" data-close="dlgQuick" aria-label="Fermer">×</button>
+  </div>
+  <div class="dlg-body quick-actions">
+    <button class="btn" id="quickGame" type="button">Ajouter un jeu</button>
+    <button class="btn" id="quickConsole" type="button">Nouvelle console</button>
+  </div>
+</dialog>
+
+<dialog id="dlgFilter" class="sheet">
+  <div class="dlg-head">
+    <h2>Filtrer et trier</h2>
+    <button class="dlg-x" type="button" data-close="dlgFilter" aria-label="Fermer">×</button>
+  </div>
+  <div class="dlg-body filter-body">
+    <div class="filter-block">
+      <h3>Console</h3>
+      <div class="filter-chips" id="filterConsoles"></div>
+    </div>
+    <div class="filter-block">
+      <h3>État</h3>
+      <div class="filter-chips" id="filterEtats"></div>
+    </div>
+    <div class="filter-block">
+      <h3>Affichage</h3>
+      <label class="check"><input type="checkbox" id="filterNotice"> Notice présente</label>
+    </div>
+    <div class="filter-block">
+      <h3>Tri</h3>
+      <div class="filter-chips" id="filterSort"></div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" id="filterReset" type="button">Réinitialiser</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="filterApply" type="button">Voir les jeux</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgMore" class="sheet">
+  <div class="dlg-head">
+    <h2>Plus</h2>
+    <button class="dlg-x" type="button" data-close="dlgMore" aria-label="Fermer">×</button>
+  </div>
+  <div class="dlg-body more-body">
+    <div class="more-grid">
+      <button class="more-item" type="button" data-more="new">
+        <span class="more-ico">＋</span><span><b>Nouveau jeu</b><small>Fiche, photo, note</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="console">
+        <span class="more-ico">▤</span><span><b>Nouvelle console</b><small>Créer un dossier</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="sync">
+        <span class="more-ico">⇄</span><span><b>Synchroniser</b><small>Recevoir ou partager</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="music">
+        <span class="more-ico">♫</span><span><b>Musique</b><small>Chiptunes et volume</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="introSound">
+        <span class="more-ico">♪</span><span><b>Son d’intro</b><small>Couper ou remettre</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="phone">
+        <span class="more-ico">▢</span><span><b>Sur le téléphone</b><small>Même Wi-Fi</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="folder">
+        <span class="more-ico">▧</span><span><b>Ouvrir le dossier</b><small>Fichiers et photos</small></span>
+      </button>
+      <button class="more-item" type="button" data-more="export">
+        <span class="more-ico">⇩</span><span><b>Exporter</b><small>Sauvegarde JSON</small></span>
+      </button>
+    </div>
+    <section class="online-block">
+      <h3>Données en ligne</h3>
+      <p>La recherche par titre utilise Wikipédia. Ajoute une clé RAWG gratuite pour récupérer aussi la note et les plateformes.</p>
+      <label>Clé RAWG (optionnelle)
+        <input id="rawgKey" type="text" autocomplete="off" spellcheck="false" placeholder="Colle ta clé rawg.io">
+      </label>
+      <div class="online-actions">
+        <a class="btn small" href="https://rawg.io/apidocs" target="_blank" rel="noopener">Créer une clé</a>
+        <button class="btn small primary" id="rawgSave" type="button">Enregistrer</button>
+        <span class="online-status" id="rawgStatus" role="status"></span>
+      </div>
+    </section>
+    <p class="more-note">Les données restent sur cet appareil. Les recherches en ligne envoient seulement le titre du jeu.</p>
+  </div>
+</dialog>
+
+<audio id="mAudio" loop preload="none" hidden></audio>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <video class="v-a" src="/images/boot-generic.webm" playsinline preload="none"></video>
+  <video class="v-b" src="/images/boot-generic.webm" playsinline preload="none"></video>
+<video class="v-c v-ps1" src="/images/boot-ps1.webm" playsinline preload="none"></video>
+<video class="v-c v-psp" src="/images/boot-psp.webm" playsinline preload="none"></video>
+<video class="v-c v-vita" src="/images/boot-vita.webm" playsinline preload="none"></video>
+<video class="v-c v-ps2" src="/images/boot-ps2.webm" playsinline preload="none"></video>
+  <video class="v-c v-ps3" src="/images/boot-ps3.webm" playsinline preload="none"></video>
+  <video class="v-c v-ps4" src="/images/boot-ps4.webm" playsinline preload="none"></video>
+  <video class="v-c v-ps5" src="/images/boot-ps5.webm" playsinline preload="none"></video>
+  <video class="v-c v-xbox" src="/images/boot-xbox.webm" playsinline preload="none"></video>
+  <video class="v-c v-xbox360" src="/images/boot-xbox360.webm" playsinline preload="none"></video>
+  <video class="v-c v-xboxone" src="/images/boot-xboxone.webm" playsinline preload="none"></video>
+  <video class="v-c v-xboxseries" src="/images/boot-xboxseries.webm" playsinline preload="none"></video>
+  <video class="v-c v-nes" src="/images/boot-nes.webm" playsinline preload="none"></video>
+  <video class="v-c v-n64" src="/images/boot-n64.webm" playsinline preload="none"></video>
+  <video class="v-c v-gamecube" src="/images/boot-gamecube.webm" playsinline preload="none"></video>
+  <video class="v-c v-wii" src="/images/boot-wii.webm" playsinline preload="none"></video>
+  <video class="v-c v-wiiu" src="/images/boot-wiiu.webm" playsinline preload="none"></video>
+  <video class="v-c v-switch" src="/images/boot-switch.webm" playsinline preload="none"></video>
+  <video class="v-c v-gameboy" src="/images/boot-gameboy.webm" playsinline preload="none"></video>
+  <video class="v-c v-gba" src="/images/boot-gba.webm" playsinline preload="none"></video>
+  <video class="v-c v-ds" src="/images/boot-ds.webm" playsinline preload="none"></video>
+  <video class="v-c v-3ds" src="/images/boot-3ds.webm" playsinline preload="none"></video>
+  <video class="v-c v-sega" src="/images/boot-sega.webm" playsinline preload="none"></video>
+  <video class="v-c v-saturn" src="/images/boot-saturn.webm" playsinline preload="none"></video>
+  <video class="v-c v-dreamcast" src="/images/boot-dreamcast.webm" playsinline preload="none"></video>
+  <video class="v-c v-virtualboy" src="/images/boot-virtualboy.webm" playsinline preload="none"></video>
+  <video class="v-c v-neslogo" src="/images/boot-neslogo.webm" playsinline preload="none"></video>
+  <video class="v-c v-master" src="/images/boot-master.webm" playsinline preload="none"></video>
+  <video class="v-c v-megacd" src="/images/boot-megacd.webm" playsinline preload="none"></video>
+  <video class="v-c v-wondermega" src="/images/boot-wondermega.webm" playsinline preload="none"></video>
+  <video class="v-c v-segacd" src="/images/boot-segacd.webm" playsinline preload="none"></video>
+  <video class="v-c v-megacd2" src="/images/boot-megacd2.webm" playsinline preload="none"></video>
+  <video class="v-c v-segamega" src="/images/boot-segamega.webm" playsinline preload="none"></video>
+  <video class="v-c v-gamegear" src="/images/boot-gamegear.webm" playsinline preload="none"></video>
+  <video class="v-c v-segach" src="/images/boot-segach.webm" playsinline preload="none"></video>
+  <video class="v-c v-stv" src="/images/boot-stv.webm" playsinline preload="none"></video>
+  <video class="v-c v-saturnnew" src="/images/boot-saturnnew.webm" playsinline preload="none"></video>
+  <video class="v-c v-hisaturn" src="/images/boot-hisaturn.webm" playsinline preload="none"></video>
+  <video class="v-c v-vsaturn" src="/images/boot-vsaturn.webm" playsinline preload="none"></video>
+  <video class="v-c v-naomi" src="/images/boot-naomi.webm" playsinline preload="none"></video>
+  <video class="v-c v-dreamblue" src="/images/boot-dreamblue.webm" playsinline preload="none"></video>
+  <video class="v-c v-satellaview" src="/images/boot-satellaview.webm" playsinline preload="none"></video>
+  <video class="v-c v-snes" src="/images/boot-snes.webm" playsinline preload="none"></video>
+  <video class="v-c v-64dd" src="/images/boot-64dd.webm" playsinline preload="none"></video>
+  <video class="v-c v-gawatch" src="/images/boot-gawatch.webm" playsinline preload="none"></video>
+  <video class="v-c v-pokemonmini" src="/images/boot-pokemonmini.webm" playsinline preload="none"></video>
+  <video class="v-c v-gbc" src="/images/boot-gbc.webm" playsinline preload="none"></video>
+  <video class="v-c v-wonderswan" src="/images/boot-wonderswan.webm" playsinline preload="none"></video>
+  <video class="v-c v-wondercolor" src="/images/boot-wondercolor.webm" playsinline preload="none"></video>
+  <video class="v-c v-32x" src="/images/boot-32x.webm" playsinline preload="none"></video>
+  <video class="v-c v-pico" src="/images/boot-pico.webm" playsinline preload="none"></video>
+  <video class="v-c v-nomad" src="/images/boot-nomad.webm" playsinline preload="none"></video>
+  <video class="v-c v-vmu" src="/images/boot-vmu.webm" playsinline preload="none"></video>
+  <video class="v-c v-sg1000" src="/images/boot-sg1000.webm" playsinline preload="none"></video>
+  <video class="v-c v-sc3000" src="/images/boot-sc3000.webm" playsinline preload="none"></video>
+  <video class="v-c v-neogeo" src="/images/boot-neogeo.webm" playsinline preload="none"></video>
+  <video class="v-c v-neogeocd" src="/images/boot-neogeocd.webm" playsinline preload="none"></video>
+  <video class="v-c v-neopocket" src="/images/boot-neopocket.webm" playsinline preload="none"></video>
+  <video class="v-c v-arcade" src="/images/boot-arcade.webm" playsinline preload="none"></video>
+  <div class="boot-fx"></div>
+  <span class="boot-name" id="bootName"></span>
+  <button class="boot-skip" id="bootSkip" type="button">Passer l’intro →</button>
+</div>
+<button class="boot-replay" id="bootReplay" type="button">▶ Rejouer l’intro</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script src="detour.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var boot = document.getElementById('boot'), label = document.getElementById('bootName'), timer = null;
+  var tries = 0;
+  function consoleName() { return location.hash.indexOf('#/c/') === 0 ? decodeURIComponent(location.hash.slice(4)) : ''; }
+  function finish() {
+    boot.classList.remove('run');
+    [].slice.call(boot.querySelectorAll('video')).forEach(function (v) { try { v.pause(); } catch (e) { /* ignore */ } });
+  }
+  function startVideo(v) {
+    try {
+      v.volume = 1;
+      v.muted = !introSoundOn;
+      v.currentTime = 0;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        v.muted = true;
+        try { v.play(); } catch (e) { /* ignore */ }
+        setTimeout(function () {
+          if (introSoundOn && boot.classList.contains('run')) {
+            v.muted = false;
+            var q = v.play();
+            if (q && q.catch) q.catch(function () { /* ignore */ });
+          }
+        }, 500);
+      });
+    } catch (e) {
+      v.muted = true;
+      try { v.play(); } catch (e2) { /* ignore */ }
+    }
+  }
+  function play() {
+    if (!document.body.dataset.theme && !document.body.dataset.style) {
+      if (++tries < 30) setTimeout(play, 100);
+      return;
+    }
+    tries = 0;
+    label.textContent = consoleName();
+    var all = [].slice.call(boot.querySelectorAll('video'));
+    all.forEach(function (v) { v.style.opacity = ''; v.muted = !introSoundOn; try { v.pause(); } catch (e) { /* ignore */ } });
+    var active = all.filter(function (v) { return parseFloat(getComputedStyle(v).opacity) > 0.05; });
+    var custom = active.filter(function (v) { return v.classList.contains('v-c'); });
+    if (custom.length) active = custom;
+    boot.classList.toggle('has-custom', custom.length > 0);
+    var dur = 8;
+    if (active.length) {
+      var v = active[0];
+      if (isFinite(v.duration) && v.duration > 0.5) dur = Math.min(22, Math.max(8, v.duration));
+      else v.addEventListener('loadedmetadata', function meta() {
+        if (isFinite(v.duration) && v.duration > 0.5) {
+          dur = Math.min(22, Math.max(8, v.duration));
+          boot.style.setProperty('--boot-dur', dur + 's');
+          clearTimeout(timer);
+          timer = setTimeout(finish, (dur + 0.6) * 1000);
+        }
+        v.removeEventListener('loadedmetadata', meta);
+      });
+      startVideo(v);
+    }
+    boot.style.setProperty('--boot-dur', dur + 's');
+    boot.classList.remove('run');
+    void boot.offsetWidth;
+    boot.classList.add('run');
+    all.forEach(function (v) { if (active.indexOf(v) < 0) v.style.opacity = '0'; });
+    clearTimeout(timer);
+    timer = setTimeout(finish, (dur + 0.6) * 1000);
+  }
+
+  /* ---------- Musique de menu : pistes chiptune originales + volume ---------- */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, master = null, musicTimer = null, step = 0, currentKey = null, nowName = '';
+  var musicOn = localStorage.getItem('music') === '1', btnMusic = document.getElementById('btnMusic');
+  var dlgMusic = document.getElementById('dlgMusic'), mList = document.getElementById('mList');
+  var audio = document.getElementById('mAudio');
+  var trackId = localStorage.getItem('musicTrack') || 'auto';
+  var musicVol = Math.max(0, Math.min(100, parseInt(localStorage.getItem('musicVol') || '45', 10) || 0));
+  var TRACKS = {
+    aventure: { name: 'Aventure', tag: '8-bit · entraînant', bpm: 152, wave: 'square', lead: [0, 7, 12, 7, 9, 7, 4, 7, 0, 7, 12, 14, 12, 7, 4, 2], bass: [0, 0, 5, 5, 7, 7, 5, 5], arp: true, hat: true },
+    plaine: { name: 'Plaine', tag: '16-bit · lumineux', bpm: 116, wave: 'triangle', lead: [0, 4, 7, 12, 9, 7, 4, 2, 0, 4, 7, 9, 12, 9, 7, 4], bass: [0, 5, 7, 5, 0, 5, 7, 7], arp: true, hat: false },
+    donjon: { name: 'Donjon', tag: 'mystérieux · lent', bpm: 92, wave: 'sine', lead: [0, 3, 7, 10, 7, 3, 0, -2, 0, 3, 7, 12, 10, 7, 3, 0], bass: [0, 0, 3, 3, 5, 5, 3, 3], arp: false, hat: false },
+    course: { name: 'Course', tag: 'arcade · rapide', bpm: 176, wave: 'square', lead: [0, 7, 12, 7, 5, 7, 12, 15, 0, 7, 12, 7, 14, 12, 7, 5], bass: [0, 0, 5, 5, 7, 7, 10, 10], arp: true, hat: true },
+    espace: { name: 'Espace', tag: 'savant · lent', bpm: 84, wave: 'triangle', lead: [0, 7, 14, 7, 3, 10, 15, 10, 5, 12, 17, 12, 3, 10, 7, 3], bass: [0, 5, 3, 7, 0, 5, 10, 7], arp: true, hat: false },
+    combat: { name: 'Combat', tag: 'boss · tendu', bpm: 164, wave: 'sawtooth', lead: [0, 0, 3, 0, 5, 3, 0, -2, 0, 0, 3, 5, 7, 5, 3, 0], bass: [0, 0, 3, 3, 5, 5, 2, 2], arp: false, hat: true },
+    village: { name: 'Village', tag: 'calme · chaleureux', bpm: 104, wave: 'triangle', lead: [0, 4, 9, 4, 7, 4, 2, 4, 0, 4, 9, 11, 9, 7, 4, 2], bass: [0, 0, 5, 5, 7, 7, 5, 5], arp: true, hat: false },
+    foret: { name: 'Forêt', tag: 'aérien · feutré', bpm: 98, wave: 'sine', lead: [0, 2, 7, 9, 7, 2, 0, -3, 0, 2, 7, 11, 9, 7, 2, 0], bass: [0, 7, 5, 2, 0, 7, 5, 9], arp: true, hat: false },
+    circuit: { name: 'Circuit', tag: 'funk · 16-bit', bpm: 132, wave: 'square', lead: [0, 3, 7, 10, 7, 3, 12, 10, 0, 3, 7, 10, 15, 12, 10, 7], bass: [0, 0, 3, 3, 7, 7, 10, 10], arp: true, hat: true },
+    nuit: { name: 'Nuit', tag: 'synthwave · posé', bpm: 112, wave: 'sawtooth', lead: [0, 7, 12, 15, 12, 7, 3, 7, 0, 7, 12, 15, 17, 15, 12, 7], bass: [0, 7, 5, 7, 0, 7, 10, 7], arp: false, hat: false },
+    final: { name: 'Final', tag: 'épique · large', bpm: 128, wave: 'square', lead: [0, 7, 12, 16, 14, 12, 7, 4, 0, 7, 12, 16, 19, 16, 12, 7], bass: [0, 0, 5, 5, 7, 7, 12, 12], arp: false, hat: true },
+    royaume: { name: 'Royaume', tag: 'fanfare · cuivrée', bpm: 120, wave: 'triangle', lead: [0, 4, 7, 12, 16, 12, 7, 4, 0, 4, 7, 12, 14, 12, 9, 7], bass: [0, 5, 7, 5, 0, 5, 7, 7], arp: true, hat: true }
+  };
+  var FILES = {
+    'm-plains': { name: 'Plaines', tag: 'MintoDog · CC0', file: 'plains.mp3' },
+    'm-mountain': { name: 'Montagne', tag: 'MintoDog · CC0', file: 'mountain.mp3' },
+    'm-forest': { name: 'Forêt', tag: 'MintoDog · CC0', file: 'forest.mp3' },
+    'm-underground': { name: 'Souterrain', tag: 'MintoDog · CC0', file: 'underground.mp3' },
+    'm-beach': { name: 'Plage', tag: 'MintoDog · CC0', file: 'beach.mp3' },
+    'm-amusement': { name: 'Parc d’attractions', tag: 'MintoDog · CC0', file: 'amusement.mp3' },
+    'm-snow': { name: 'Neige', tag: 'MintoDog · CC0', file: 'snow.mp3' },
+    'm-castle': { name: 'Château', tag: 'MintoDog · CC0', file: 'castle.mp3' },
+    'm-boss': { name: 'Boss', tag: 'MintoDog · CC0', file: 'boss.mp3' },
+    'm-boss-final': { name: 'Boss final', tag: 'MintoDog · CC0', file: 'boss-final.mp3' },
+    'm-select': { name: 'Sélection', tag: 'MintoDog · CC0', file: 'select.mp3' },
+    'm-hero': { name: 'Le Héros', tag: 'Sygil · CC0', file: 'hero.ogg' },
+    'm-dreamtune': { name: 'Rêverie', tag: 'Fupi · CC0', file: 'dreamtune.ogg' },
+    'm-junkala-stage': { name: 'Aventure 1', tag: 'Juhani Junkala · CC0', file: 'junkala-stage.ogg' },
+    'm-junkala-boss': { name: 'Combat 2', tag: 'Juhani Junkala · CC0', file: 'junkala-boss.ogg' }
+  };
+  function profile(name) {
+    var n = (name || '').toLowerCase();
+    if (/game boy|gameboy|nes|famicom|atari|virtual boy|game & watch/.test(n)) return { wave: 'square', bpm: 150, lead: [0, 4, 7, 12, 7, 4, 2, 9], bass: [0, 5, 7, 5] };
+    if (/super nintendo|snes|satellaview/.test(n)) return { wave: 'triangle', bpm: 120, lead: [0, 2, 4, 7, 9, 7, 4, 2], bass: [0, 7, 5, 7] };
+    if (/mega drive|genesis|sega|saturn|dreamcast|game gear|master system|neo geo/.test(n)) return { wave: 'sawtooth', bpm: 135, lead: [0, 3, 7, 10, 7, 3, 5, 10], bass: [0, 5, 3, 7] };
+    if (/playstation|psp|vita/.test(n)) return { wave: 'sine', bpm: 95, lead: [0, 4, 7, 11, 9, 7, 4, 2], bass: [0, 7, 9, 5] };
+    if (/xbox/.test(n)) return { wave: 'sawtooth', bpm: 110, lead: [0, 5, 7, 12, 10, 7, 5, 3], bass: [0, 3, 5, 7] };
+    if (/wii|switch|nintendo 64|gamecube|nintendo ds|3ds/.test(n)) return { wave: 'triangle', bpm: 125, lead: [0, 4, 7, 9, 7, 4, 5, 2], bass: [0, 5, 4, 7] };
+    return { wave: 'square', bpm: 120, lead: [0, 4, 7, 12, 7, 4, 2, 7], bass: [0, 5, 7, 5] };
+  }
+  function tune() {
+    if (trackId !== 'auto' && TRACKS[trackId]) return TRACKS[trackId];
+    var p = profile(nowName);
+    return { bpm: p.bpm, wave: p.wave, lead: p.lead, bass: p.bass, arp: true, hat: false };
+  }
+  function volGain(v) { return 1.35 * Math.pow(v / 100, 1.25); }
+  function ensureAudio() {
+    if (!AC) return false;
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = volGain(musicVol);
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+  function tone(freq, at, dur, wave, vol) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = wave; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  var noiseBuf = null;
+  function tick(at, vol) {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.04), ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    s.buffer = noiseBuf;
+    f.type = 'highpass'; f.frequency.value = 6500;
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.045);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(at); s.stop(at + 0.06);
+  }
+  function schedule() {
+    if (!ctx || !musicOn) return;
+    var t = tune(), beat = 60 / t.bpm / 2, at = ctx.currentTime + 0.06;
+    for (var i = 0; i < 4; i++) {
+      var k = (step + i) % t.lead.length, n = t.lead[k], when = at + i * beat;
+      if (n !== null) tone(440 * Math.pow(2, (60 + n - 69) / 12), when, beat * 0.88, t.wave, 0.034);
+      if (t.arp && i % 2 === 1 && n !== null) tone(440 * Math.pow(2, (84 + n - 69) / 12), when, beat * 0.4, 'square', 0.008);
+      if (i % 2 === 0) tone(440 * Math.pow(2, (36 + t.bass[(step + i) % t.bass.length] - 69) / 12), when, beat * 1.7, 'triangle', 0.045);
+      if (t.hat) tick(when, 0.012);
+    }
+    step += 4;
+  }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; currentKey = null; if (audio) audio.pause(); }
+  function startMusic(name, force) {
+    nowName = name || '';
+    if (!musicOn) { stopMusic(); return; }
+    var key = trackId + '|' + (trackId === 'auto' ? nowName : '');
+    if (!force && key === currentKey && musicTimer) return;
+    if (!ensureAudio()) return;
+    if (audio) audio.pause();
+    clearInterval(musicTimer);
+    currentKey = key; step = 0;
+    schedule();
+    musicTimer = setInterval(schedule, (60 / tune().bpm / 2) * 4 * 1000);
+  }
+  function playSelected(force) {
+    if (!musicOn) { stopMusic(); return; }
+    var f = FILES[trackId];
+    if (!f) { audio.pause(); startMusic(nowName, force); return; }
+    clearInterval(musicTimer); musicTimer = null; currentKey = null;
+    audio.loop = true;
+    if (force || audio.getAttribute('data-id') !== trackId) {
+      audio.src = 'music/' + f.file;
+      audio.setAttribute('data-id', trackId);
+    }
+    audio.volume = musicVol / 100;
+    var q = audio.play();
+    if (q && q.catch) q.catch(function () {});
+  }
+  function musicBtn() {
+    btnMusic.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    var tg = document.getElementById('mToggle');
+    if (tg) { tg.textContent = musicOn ? 'Couper la musique' : 'Activer la musique'; tg.setAttribute('aria-pressed', musicOn ? 'true' : 'false'); }
+    if (dlgMusic) dlgMusic.classList.toggle('paused', !musicOn);
+  }
+  function setVolume(v) {
+    musicVol = Math.max(0, Math.min(100, Math.round(v)));
+    localStorage.setItem('musicVol', String(musicVol));
+    var out = document.getElementById('mVolN'); if (out) out.textContent = musicVol + ' %';
+    var sl = document.getElementById('mVol'); if (sl && +sl.value !== musicVol) sl.value = musicVol;
+    if (ctx && master) master.gain.setTargetAtTime(volGain(musicVol), ctx.currentTime, 0.05);
+    if (audio) audio.volume = musicVol / 100;
+  }
+  function renderMusic() {
+    mList.replaceChildren();
+    function group(label) {
+      var p = document.createElement('p'); p.className = 'm-group'; p.textContent = label;
+      mList.append(p);
+    }
+    function row(id) {
+      var t = id === 'auto' ? { name: 'Auto', tag: 'suit la console ouverte' } : (FILES[id] || TRACKS[id]);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'm-track'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', trackId === id ? 'true' : 'false');
+      var dot = document.createElement('span'); dot.className = 'm-dot';
+      var box = document.createElement('span'); box.className = 'm-title';
+      var nm = document.createElement('strong'); nm.textContent = t.name;
+      var tg = document.createElement('small'); tg.textContent = t.tag;
+      box.append(nm, tg);
+      var eq = document.createElement('span'); eq.className = 'm-eq'; eq.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 3; i++) eq.append(document.createElement('i'));
+      b.append(dot, box, eq);
+      b.addEventListener('click', function () { setTrack(id); });
+      mList.append(b);
+    }
+    row('auto');
+    group('Chiptunes libres · CC0');
+    Object.keys(FILES).forEach(row);
+    group('Compositions maison');
+    Object.keys(TRACKS).forEach(row);
+  }
+  function setTrack(id) {
+    trackId = id; localStorage.setItem('musicTrack', id);
+    if (!musicOn) { musicOn = true; localStorage.setItem('music', '1'); }
+    musicBtn(); renderMusic(); playSelected(true);
+  }
+  btnMusic.addEventListener('click', function () {
+    setVolume(musicVol); renderMusic();
+    if (!dlgMusic.open) dlgMusic.showModal();
+  });
+  document.getElementById('mToggle').addEventListener('click', function () {
+    musicOn = !musicOn;
+    localStorage.setItem('music', musicOn ? '1' : '0');
+    musicBtn();
+    if (musicOn) playSelected(false); else stopMusic();
+  });
+  document.getElementById('mVol').addEventListener('input', function () { setVolume(+this.value); });
+  document.getElementById('mClose').addEventListener('click', function () { dlgMusic.close(); });
+
+  var introSoundOn = localStorage.getItem('introSound') !== '0', btnIntro = document.getElementById('btnIntroSound');
+  function introBtn() {
+    btnIntro.textContent = introSoundOn ? '♪ Intro : on' : '♪ Intro : coupée';
+    btnIntro.setAttribute('aria-pressed', introSoundOn ? 'true' : 'false');
+  }
+  btnIntro.addEventListener('click', function () {
+    introSoundOn = !introSoundOn;
+    localStorage.setItem('introSound', introSoundOn ? '1' : '0');
+    introBtn();
+    [].slice.call(boot.querySelectorAll('video')).forEach(function (v) { v.muted = !introSoundOn; });
+  });
+  document.getElementById('bootSkip').addEventListener('click', finish);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && boot.classList.contains('run')) finish(); });
+
+  window.replayBoot = play;
+  document.getElementById('bootReplay').addEventListener('click', play);
+  window.addEventListener('hashchange', function () { play(); if (!FILES[trackId]) startMusic(consoleName()); });
+  function eagerImages() {
+    document.querySelectorAll('img.cons-slip').forEach(function (i) { i.loading = 'eager'; });
+  }
+  new MutationObserver(eagerImages).observe(document.getElementById('view'), { childList: true, subtree: true });
+  setVolume(musicVol); musicBtn(); introBtn();
+  document.addEventListener('pointerdown', function gesture() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (musicOn && FILES[trackId] && audio.paused) {
+      var mp = audio.play();
+      if (mp && mp.catch) mp.catch(function () {});
+    }
+    if (introSoundOn) {
+      var v = [].slice.call(boot.querySelectorAll('video')).find(function (x) { return parseFloat(getComputedStyle(x).opacity) > 0.05; });
+      if (v && v.muted) { v.muted = false; try { var q = v.play(); if (q && q.catch) q.catch(function () { /* ignore */ }); } catch (e) { /* ignore */ } }
+    }
+    document.removeEventListener('pointerdown', gesture, true);
+  }, true);
+  document.addEventListener('DOMContentLoaded', function () { eagerImages(); setTimeout(play, 80); if (!FILES[trackId]) startMusic(consoleName()); });
+})();
+</script>
+</body>
+</html>

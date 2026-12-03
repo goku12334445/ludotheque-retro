@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Photos – Ludothèque rétro</title>
+<style>
+:root{--paper:#e9ecf2;--ink:#161a2e;--muted:#586079;--ok:#2f9e5b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 16px 40px;max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+select,input[type=text]{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);min-height:50px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);min-height:54px;padding:10px;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn.primary{background:var(--ink);color:#fff;width:100%;margin-top:20px;min-height:58px;font-size:18px}
+.btn[disabled]{opacity:.45}
+.preview{margin-top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.preview img{display:block;width:100%;max-height:340px;object-fit:contain}
+.msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:700}
+.msg.ok{background:#d8f1e2;color:#14532d}
+.msg.bad{background:#fbd9d6;color:var(--bad)}
+.hide{display:none!important}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<h1>Photos du jeu</h1>
+<p class="sub">Choisis la console et le jeu, prends la photo, envoie.</p>
+
+<label for="cons">1. Console</label>
+<select id="cons"></select>
+
+<label for="game">2. Jeu</label>
+<select id="game"></select>
+<input id="titre" type="text" placeholder="Titre du nouveau jeu" maxlength="120" class="hide" autocomplete="off" style="margin-top:10px">
+
+<label>3. Photo</label>
+<div class="btns">
+  <label class="btn" for="cam" style="margin:0">Prendre la photo</label>
+  <label class="btn" for="gal" style="margin:0">Galerie</label>
+</div>
+<input id="cam" type="file" accept="image/*" capture="environment">
+<input id="gal" type="file" accept="image/*">
+<div class="preview hide" id="prev"><img id="img" alt="Aperçu"></div>
+
+<button class="btn primary" id="send" disabled>Envoyer</button>
+<div id="msg" class="msg hide" role="status"></div>
+
+<script>
+'use strict';
+const T = new URLSearchParams(location.search).get('t') || '';
+const $ = (s) => document.querySelector(s);
+let consoles = [], jeux = [], blob = null, previewUrl = '';
+
+async function api(path, opts) {
+  const r = await fetch(path + (path.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(T), opts);
+  let d = null; try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error((d && d.error) || 'Erreur du serveur');
+  return d;
+}
+function say(text, ok) {
+  const m = $('#msg');
+  m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad');
+}
+function opt(v, t) { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }
+
+function fillConsoles() {
+  const sel = $('#cons'), cur = sel.value || localStorage.getItem('console') || '';
+  sel.replaceChildren(opt('', 'Choisir la console…'));
+  const brands = [...new Set(consoles.map((c) => c.brand))];
+  for (const b of brands) {
+    const g = document.createElement('optgroup'); g.label = b;
+    consoles.filter((c) => c.brand === b).forEach((c) => g.append(opt(c.name, c.name)));
+    sel.append(g);
+  }
+  sel.value = cur;
+  if (sel.value !== cur) sel.value = '';
+  fillGames();
+}
+function fillGames() {
+  const c = $('#cons').value, sel = $('#game');
+  sel.replaceChildren(opt('', 'Nouveau jeu…'));
+  jeux.filter((g) => g.console === c).sort((a, b) => a.titre.localeCompare(b.titre, 'fr'))
+    .forEach((g) => sel.append(opt(g.id, (g.photo ? '✓ ' : '') + g.titre)));
+  sel.value = '';
+  update();
+}
+function update() {
+  const isNew = !$('#game').value;
+  $('#titre').classList.toggle('hide', !isNew);
+  $('#send').disabled = !(blob && $('#cons').value && (!isNew || $('#titre').value.trim()));
+}
+
+function resize(file, max = 1200) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('Conversion impossible'))), 'image/jpeg', 0.86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Image illisible')); };
+    img.src = url;
+  });
+}
+async function pick(file) {
+  if (!file) return;
+  try {
+    blob = await resize(file);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(blob);
+    $('#img').src = previewUrl; $('#prev').classList.remove('hide');
+    $('#msg').className = 'msg hide';
+    update();
+  } catch { say('Impossible de lire cette photo.', false); }
+}
+$('#cam').addEventListener('change', (e) => { pick(e.target.files[0]); e.target.value = ''; });
+$('#gal').addEventListener('change', (e) => { pick(e.target.files[0]); e.target.value = ''; });
+$('#cons').addEventListener('change', () => { localStorage.setItem('console', $('#cons').value); fillGames(); });
+$('#game').addEventListener('change', update);
+$('#titre').addEventListener('input', update);
+
+$('#send').addEventListener('click', async () => {
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const qs = new URLSearchParams({ id: $('#game').value, titre: $('#titre').value.trim(), console: $('#cons').value });
+    const r = await api('/api/phone/photo?' + qs, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    say(`Envoyé : ${r.titre} (${r.console}). Au suivant !`, true);
+    blob = null; $('#prev').classList.add('hide'); $('#titre').value = '';
+    jeux = (await api('/api/phone/data')).jeux;
+    fillGames();
+  } catch (err) { say(err.message, false); }
+  btn.textContent = 'Envoyer'; update();
+});
+
+(async () => {
+  try {
+    const d = await api('/api/phone/data');
+    consoles = d.consoles; jeux = d.jeux; fillConsoles();
+  } catch (err) { say(err.message, false); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+[
+ {
+  "name": "Game & Watch",
+  "brand": "Nintendo",
+  "color": "#d4a72c",
+  "theme": "lcd",
+  "wiki": "Game & Watch"
+ },
+ {
+  "name": "Famicom Disk System",
+  "brand": "Nintendo",
+  "color": "#b5452f",
+  "theme": "pixel",
+  "wiki": "Famicom Disk System"
+ },
+ {
+  "name": "NES",
+  "brand": "Nintendo",
+  "color": "#c0392f",
+  "theme": "pixel",
+  "wiki": "Nintendo Entertainment System"
+ },
+ {
+  "name": "Super Nintendo",
+  "brand": "Nintendo",
+  "color": "#7a68b0",
+  "theme": "pixel",
+  "wiki": "Super Nintendo Entertainment System"
+ },
+ {
+  "name": "Satellaview",
+  "brand": "Nintendo",
+  "color": "#8a7fc0",
+  "theme": "pixel",
+  "wiki": "Satellaview"
+ },
+ {
+  "name": "Virtual Boy",
+  "brand": "Nintendo",
+  "color": "#a3162f",
+  "theme": "lcd",
+  "wiki": "Virtual Boy"
+ },
+ {
+  "name": "Nintendo 64",
+  "brand": "Nintendo",
+  "color": "#2c6fbb",
+  "theme": "comic",
+  "wiki": "Nintendo 64"
+ },
+ {
+  "name": "64DD",
+  "brand": "Nintendo",
+  "color": "#3f86d0",
+  "theme": "comic",
+  "wiki": "Nintendo 64DD"
+ },
+ {
+  "name": "GameCube",
+  "brand": "Nintendo",
+  "color": "#4b3f93",
+  "theme": "candy",
+  "wiki": "GameCube"
+ },
+ {
+  "name": "Wii",
+  "brand": "Nintendo",
+  "color": "#1fa0c4",
+  "theme": "comic",
+  "wiki": "Wii"
+ },
+ {
+  "name": "Wii U",
+  "brand": "Nintendo",
+  "color": "#1b8fb0",
+  "theme": "chrome",
+  "wiki": "Wii U"
+ },
+ {
+  "name": "Nintendo Switch",
+  "brand": "Nintendo",
+  "color": "#e4352e",
+  "theme": "neon",
+  "wiki": "Nintendo Switch"
+ },
+ {
+  "name": "Nintendo Switch 2",
+  "brand": "Nintendo",
+  "color": "#2d3a8c",
+  "theme": "neon",
+  "wiki": "Nintendo Switch 2"
+ },
+ {
+  "name": "Game Boy",
+  "brand": "Nintendo",
+  "color": "#7f8f2a",
+  "theme": "lcd",
+  "wiki": "Game Boy"
+ },
+ {
+  "name": "Game Boy Pocket",
+  "brand": "Nintendo",
+  "color": "#8e9c3a",
+  "theme": "lcd",
+  "wiki": "Game Boy Pocket"
+ },
+ {
+  "name": "Game Boy Color",
+  "brand": "Nintendo",
+  "color": "#12998f",
+  "theme": "sunset",
+  "wiki": "Game Boy Color"
+ },
+ {
+  "name": "Game Boy Advance",
+  "brand": "Nintendo",
+  "color": "#5b50c8",
+  "theme": "comic",
+  "wiki": "Game Boy Advance"
+ },
+ {
+  "name": "Pokémon Mini",
+  "brand": "Nintendo",
+  "color": "#d65a7a",
+  "theme": "pixel",
+  "wiki": "Pokémon Mini"
+ },
+ {
+  "name": "Nintendo DS",
+  "brand": "Nintendo",
+  "color": "#6f7a86",
+  "theme": "comic",
+  "wiki": "Nintendo DS"
+ },
+ {
+  "name": "Nintendo DSi",
+  "brand": "Nintendo",
+  "color": "#58667a",
+  "theme": "comic",
+  "wiki": "Nintendo DSi"
+ },
+ {
+  "name": "Nintendo 3DS",
+  "brand": "Nintendo",
+  "color": "#c23a3a",
+  "theme": "paper",
+  "wiki": "Nintendo 3DS"
+ },
+ {
+  "name": "New Nintendo 3DS",
+  "brand": "Nintendo",
+  "color": "#a83030",
+  "theme": "paper",
+  "wiki": "New Nintendo 3DS"
+ },
+ {
+  "name": "Nintendo 2DS",
+  "brand": "Nintendo",
+  "color": "#d05a4a",
+  "theme": "paper",
+  "wiki": "Nintendo 2DS"
+ },
+ {
+  "name": "SG-1000",
+  "brand": "Sega",
+  "color": "#2a5db0",
+  "theme": "pixel",
+  "wiki": "SG-1000"
+ },
+ {
+  "name": "SC-3000",
+  "brand": "Sega",
+  "color": "#3a6ac0",
+  "theme": "pixel",
+  "wiki": "SC-3000"
+ },
+ {
+  "name": "Master System",
+  "brand": "Sega",
+  "color": "#d3342b",
+  "theme": "pixel",
+  "wiki": "Master System"
+ },
+ {
+  "name": "Mega Drive",
+  "brand": "Sega",
+  "color": "#23232f",
+  "theme": "neon",
+  "wiki": "Sega Genesis"
+ },
+ {
+  "name": "Mega CD",
+  "brand": "Sega",
+  "color": "#444b5e",
+  "theme": "cd",
+  "wiki": "Sega CD"
+ },
+ {
+  "name": "32X",
+  "brand": "Sega",
+  "color": "#8f2230",
+  "theme": "neon",
+  "wiki": "32X"
+ },
+ {
+  "name": "Saturn",
+  "brand": "Sega",
+  "color": "#3b6fb6",
+  "theme": "blueprint",
+  "wiki": "Sega Saturn"
+ },
+ {
+  "name": "Dreamcast",
+  "brand": "Sega",
+  "color": "#ee7621",
+  "theme": "vapor",
+  "wiki": "Dreamcast"
+ },
+ {
+  "name": "Game Gear",
+  "brand": "Sega",
+  "color": "#1c3354",
+  "theme": "sunset",
+  "wiki": "Game Gear"
+ },
+ {
+  "name": "Sega Nomad",
+  "brand": "Sega",
+  "color": "#2c4a7a",
+  "theme": "vapor",
+  "wiki": "Sega Nomad"
+ },
+ {
+  "name": "Sega Pico",
+  "brand": "Sega",
+  "color": "#4aa36a",
+  "theme": "comic",
+  "wiki": "Sega Pico"
+ },
+ {
+  "name": "VMU",
+  "brand": "Sega",
+  "color": "#e08a3a",
+  "theme": "vapor",
+  "wiki": "Visual Memory Unit"
+ },
+ {
+  "name": "PlayStation",
+  "brand": "Sony",
+  "color": "#66779b",
+  "theme": "blueprint",
+  "wiki": "PlayStation (console)"
+ },
+ {
+  "name": "PlayStation 2",
+  "brand": "Sony",
+  "color": "#2a3f8f",
+  "theme": "chrome",
+  "wiki": "PlayStation 2"
+ },
+ {
+  "name": "PlayStation 3",
+  "brand": "Sony",
+  "color": "#1f2a44",
+  "theme": "chrome",
+  "wiki": "PlayStation 3"
+ },
+ {
+  "name": "PlayStation 4",
+  "brand": "Sony",
+  "color": "#1c4fa0",
+  "theme": "glass",
+  "wiki": "PlayStation 4"
+ },
+ {
+  "name": "PlayStation 5",
+  "brand": "Sony",
+  "color": "#3b5bdb",
+  "theme": "glass",
+  "wiki": "PlayStation 5"
+ },
+ {
+  "name": "PSP",
+  "brand": "Sony",
+  "color": "#394a5e",
+  "theme": "chrome",
+  "wiki": "PlayStation Portable"
+ },
+ {
+  "name": "PS Vita",
+  "brand": "Sony",
+  "color": "#2f6fa8",
+  "theme": "vapor",
+  "wiki": "PlayStation Vita"
+ },
+ {
+  "name": "PlayStation Classic",
+  "brand": "Sony",
+  "color": "#7d8aa8",
+  "theme": "chrome",
+  "wiki": "PlayStation Classic"
+ },
+ {
+  "name": "Atari 2600",
+  "brand": "Atari",
+  "color": "#8a5a2b",
+  "theme": "pixel",
+  "wiki": "Atari 2600"
+ },
+ {
+  "name": "Atari 5200",
+  "brand": "Atari",
+  "color": "#5d5d63",
+  "theme": "pixel",
+  "wiki": "Atari 5200"
+ },
+ {
+  "name": "Atari 7800",
+  "brand": "Atari",
+  "color": "#a33a2a",
+  "theme": "pixel",
+  "wiki": "Atari 7800"
+ },
+ {
+  "name": "Atari XEGS",
+  "brand": "Atari",
+  "color": "#7a4a3a",
+  "theme": "pixel",
+  "wiki": "Atari XEGS"
+ },
+ {
+  "name": "Atari Lynx",
+  "brand": "Atari",
+  "color": "#d99a20",
+  "theme": "chrome",
+  "wiki": "Atari Lynx"
+ },
+ {
+  "name": "Atari Jaguar",
+  "brand": "Atari",
+  "color": "#b0262d",
+  "theme": "blueprint",
+  "wiki": "Atari Jaguar"
+ },
+ {
+  "name": "Atari Jaguar CD",
+  "brand": "Atari",
+  "color": "#9a2430",
+  "theme": "blueprint",
+  "wiki": "Atari Jaguar CD"
+ },
+ {
+  "name": "Xbox",
+  "brand": "Microsoft",
+  "color": "#3d8a2e",
+  "theme": "chrome",
+  "wiki": "Xbox (console)"
+ },
+ {
+  "name": "Xbox 360",
+  "brand": "Microsoft",
+  "color": "#5e9e45",
+  "theme": "chrome",
+  "wiki": "Xbox 360"
+ },
+ {
+  "name": "Xbox One",
+  "brand": "Microsoft",
+  "color": "#2f7a28",
+  "theme": "glass",
+  "wiki": "Xbox One"
+ },
+ {
+  "name": "Xbox Series",
+  "brand": "Microsoft",
+  "color": "#4aa83a",
+  "theme": "glass",
+  "wiki": "Xbox Series X and Series S"
+ },
+ {
+  "name": "Neo Geo",
+  "brand": "SNK & NEC",
+  "color": "#b8902a",
+  "theme": "neon",
+  "wiki": "Neo Geo (home console)"
+ },
+ {
+  "name": "Neo Geo CD",
+  "brand": "SNK & NEC",
+  "color": "#a07a20",
+  "theme": "neon",
+  "wiki": "Neo Geo CD"
+ },
+ {
+  "name": "Neo Geo Pocket",
+  "brand": "SNK & NEC",
+  "color": "#2f8aa3",
+  "theme": "neon",
+  "wiki": "Neo Geo Pocket"
+ },
+ {
+  "name": "Neo Geo Pocket Color",
+  "brand": "SNK & NEC",
+  "color": "#3a9ab5",
+  "theme": "neon",
+  "wiki": "Neo Geo Pocket Color"
+ },
+ {
+  "name": "PC Engine",
+  "brand": "SNK & NEC",
+  "color": "#d46a2a",
+  "theme": "cd",
+  "wiki": "TurboGrafx-16"
+ },
+ {
+  "name": "PC Engine CD",
+  "brand": "SNK & NEC",
+  "color": "#c05a20",
+  "theme": "cd",
+  "wiki": "TurboGrafx-CD"
+ },
+ {
+  "name": "SuperGrafx",
+  "brand": "SNK & NEC",
+  "color": "#e07a35",
+  "theme": "beige",
+  "wiki": "PC Engine SuperGrafx"
+ },
+ {
+  "name": "PC Engine GT",
+  "brand": "SNK & NEC",
+  "color": "#b85a2a",
+  "theme": "cd",
+  "wiki": "TurboExpress"
+ },
+ {
+  "name": "PC-FX",
+  "brand": "SNK & NEC",
+  "color": "#8a4a2a",
+  "theme": "cd",
+  "wiki": "PC-FX"
+ },
+ {
+  "name": "Magnavox Odyssey",
+  "brand": "Autres consoles",
+  "color": "#5a5c64",
+  "theme": "amber",
+  "wiki": "Magnavox Odyssey"
+ },
+ {
+  "name": "Fairchild Channel F",
+  "brand": "Autres consoles",
+  "color": "#7a5a6a",
+  "theme": "amber",
+  "wiki": "Fairchild Channel F"
+ },
+ {
+  "name": "Magnavox Odyssey 2",
+  "brand": "Autres consoles",
+  "color": "#666870",
+  "theme": "lcd",
+  "wiki": "Magnavox Odyssey 2"
+ },
+ {
+  "name": "Bally Astrocade",
+  "brand": "Autres consoles",
+  "color": "#9a6a2a",
+  "theme": "wood",
+  "wiki": "Bally Astrocade"
+ },
+ {
+  "name": "ColecoVision",
+  "brand": "Autres consoles",
+  "color": "#8d3b3b",
+  "theme": "wood",
+  "wiki": "ColecoVision"
+ },
+ {
+  "name": "Intellivision",
+  "brand": "Autres consoles",
+  "color": "#7a5a3a",
+  "theme": "wood",
+  "wiki": "Intellivision"
+ },
+ {
+  "name": "Vectrex",
+  "brand": "Autres consoles",
+  "color": "#2a2a35",
+  "theme": "neon",
+  "wiki": "Vectrex"
+ },
+ {
+  "name": "Interton VC 4000",
+  "brand": "Autres consoles",
+  "color": "#6a7a8a",
+  "theme": "pixel",
+  "wiki": "Interton VC 4000"
+ },
+ {
+  "name": "Arcadia 2001",
+  "brand": "Autres consoles",
+  "color": "#a0603a",
+  "theme": "pixel",
+  "wiki": "Arcadia 2001"
+ },
+ {
+  "name": "Amstrad GX4000",
+  "brand": "Autres consoles",
+  "color": "#c08a14",
+  "theme": "beige",
+  "wiki": "Amstrad GX4000"
+ },
+ {
+  "name": "3DO",
+  "brand": "Autres consoles",
+  "color": "#35707c",
+  "theme": "blueprint",
+  "wiki": "3DO Interactive Multiplayer"
+ },
+ {
+  "name": "Philips CD-i",
+  "brand": "Autres consoles",
+  "color": "#6a4c93",
+  "theme": "cd",
+  "wiki": "Philips CD-i"
+ },
+ {
+  "name": "Amiga CD32",
+  "brand": "Autres consoles",
+  "color": "#b0402a",
+  "theme": "blueprint",
+  "wiki": "Amiga CD32"
+ },
+ {
+  "name": "Apple Pippin",
+  "brand": "Autres consoles",
+  "color": "#5a6a9a",
+  "theme": "wood",
+  "wiki": "Apple Bandai Pippin"
+ },
+ {
+  "name": "Playdia",
+  "brand": "Autres consoles",
+  "color": "#d0603a",
+  "theme": "comic",
+  "wiki": "Bandai Playdia"
+ },
+ {
+  "name": "FM Towns Marty",
+  "brand": "Autres consoles",
+  "color": "#4a6a8a",
+  "theme": "blueprint",
+  "wiki": "FM Towns Marty"
+ },
+ {
+  "name": "Casio Loopy",
+  "brand": "Autres consoles",
+  "color": "#c05a8a",
+  "theme": "comic",
+  "wiki": "Casio Loopy"
+ },
+ {
+  "name": "Game.com",
+  "brand": "Autres consoles",
+  "color": "#6a6a72",
+  "theme": "lcd",
+  "wiki": "Game.com"
+ },
+ {
+  "name": "Nuon",
+  "brand": "Autres consoles",
+  "color": "#3a7aa8",
+  "theme": "blueprint",
+  "wiki": "Nuon (DVD technology)"
+ },
+ {
+  "name": "WonderSwan",
+  "brand": "Autres consoles",
+  "color": "#4f5fb8",
+  "theme": "vapor",
+  "wiki": "WonderSwan"
+ },
+ {
+  "name": "WonderSwan Color",
+  "brand": "Autres consoles",
+  "color": "#5f6fc8",
+  "theme": "vapor",
+  "wiki": "WonderSwan Color"
+ },
+ {
+  "name": "N-Gage",
+  "brand": "Autres consoles",
+  "color": "#4a8a3a",
+  "theme": "glass",
+  "wiki": "N-Gage (device)"
+ },
+ {
+  "name": "Gizmondo",
+  "brand": "Autres consoles",
+  "color": "#6a4a8a",
+  "theme": "chrome",
+  "wiki": "Gizmondo"
+ },
+ {
+  "name": "Ouya",
+  "brand": "Autres consoles",
+  "color": "#d0a030",
+  "theme": "glass",
+  "wiki": "Ouya"
+ },
+ {
+  "name": "Evercade",
+  "brand": "Autres consoles",
+  "color": "#c0402a",
+  "theme": "pixel",
+  "wiki": "Evercade"
+ },
+ {
+  "name": "Steam Deck",
+  "brand": "Autres consoles",
+  "color": "#2a4a6a",
+  "theme": "glass",
+  "wiki": "Steam Deck"
+ },
+ {
+  "name": "Borne d'arcade",
+  "brand": "Autres consoles",
+  "color": "#8a2a5a",
+  "theme": "neon",
+  "wiki": "Arcade cabinet"
+ },
+ {
+  "name": "Apple II",
+  "brand": "Micro-ordinateurs",
+  "color": "#8aa0b0",
+  "theme": "crt",
+  "wiki": "Apple II"
+ },
+ {
+  "name": "Commodore PET",
+  "brand": "Micro-ordinateurs",
+  "color": "#6a7a5a",
+  "theme": "crt",
+  "wiki": "Commodore PET"
+ },
+ {
+  "name": "TRS-80",
+  "brand": "Micro-ordinateurs",
+  "color": "#5a5a60",
+  "theme": "crt",
+  "wiki": "TRS-80"
+ },
+ {
+  "name": "Texas Instruments TI-99",
+  "brand": "Micro-ordinateurs",
+  "color": "#a05a2a",
+  "theme": "amber",
+  "wiki": "TI-99/4A"
+ },
+ {
+  "name": "ZX80 ZX81",
+  "brand": "Micro-ordinateurs",
+  "color": "#3a3a44",
+  "theme": "crt",
+  "wiki": "ZX81"
+ },
+ {
+  "name": "Commodore VIC-20",
+  "brand": "Micro-ordinateurs",
+  "color": "#7a9ac0",
+  "theme": "crt",
+  "wiki": "VIC-20"
+ },
+ {
+  "name": "Atari 8 bits",
+  "brand": "Micro-ordinateurs",
+  "color": "#8a4a30",
+  "theme": "crt",
+  "wiki": "Atari 8-bit computers"
+ },
+ {
+  "name": "ZX Spectrum",
+  "brand": "Micro-ordinateurs",
+  "color": "#2b2b33",
+  "theme": "beige",
+  "wiki": "ZX Spectrum"
+ },
+ {
+  "name": "Commodore 64",
+  "brand": "Micro-ordinateurs",
+  "color": "#5f7fb8",
+  "theme": "crt",
+  "wiki": "Commodore 64"
+ },
+ {
+  "name": "Oric",
+  "brand": "Micro-ordinateurs",
+  "color": "#a03a4a",
+  "theme": "crt",
+  "wiki": "Oric"
+ },
+ {
+  "name": "Dragon 32",
+  "brand": "Micro-ordinateurs",
+  "color": "#3a6a4a",
+  "theme": "crt",
+  "wiki": "Dragon 32/64"
+ },
+ {
+  "name": "BBC Micro",
+  "brand": "Micro-ordinateurs",
+  "color": "#b03a3a",
+  "theme": "amber",
+  "wiki": "BBC Micro"
+ },
+ {
+  "name": "Acorn Electron",
+  "brand": "Micro-ordinateurs",
+  "color": "#7a3a8a",
+  "theme": "amber",
+  "wiki": "Acorn Electron"
+ },
+ {
+  "name": "Thomson MO5 TO7",
+  "brand": "Micro-ordinateurs",
+  "color": "#2a6aa0",
+  "theme": "paper",
+  "wiki": "Thomson MO5"
+ },
+ {
+  "name": "MSX",
+  "brand": "Micro-ordinateurs",
+  "color": "#2f5aa8",
+  "theme": "blueprint",
+  "wiki": "MSX"
+ },
+ {
+  "name": "MSX2",
+  "brand": "Micro-ordinateurs",
+  "color": "#3a6ab8",
+  "theme": "blueprint",
+  "wiki": "MSX"
+ },
+ {
+  "name": "Amstrad CPC",
+  "brand": "Micro-ordinateurs",
+  "color": "#d19a14",
+  "theme": "amber",
+  "wiki": "Amstrad CPC"
+ },
+ {
+  "name": "Commodore 16 Plus4",
+  "brand": "Micro-ordinateurs",
+  "color": "#4a6aa0",
+  "theme": "crt",
+  "wiki": "Commodore 16"
+ },
+ {
+  "name": "Atari ST",
+  "brand": "Micro-ordinateurs",
+  "color": "#9a5a30",
+  "theme": "paper",
+  "wiki": "Atari ST"
+ },
+ {
+  "name": "Amiga",
+  "brand": "Micro-ordinateurs",
+  "color": "#c0472f",
+  "theme": "blueprint",
+  "wiki": "Amiga"
+ },
+ {
+  "name": "Sharp X68000",
+  "brand": "Micro-ordinateurs",
+  "color": "#4a4a58",
+  "theme": "blueprint",
+  "wiki": "Sharp X68000"
+ },
+ {
+  "name": "NEC PC-98",
+  "brand": "Micro-ordinateurs",
+  "color": "#6a6a7a",
+  "theme": "blueprint",
+  "wiki": "PC-9800 series"
+ },
+ {
+  "name": "Sam Coupé",
+  "brand": "Micro-ordinateurs",
+  "color": "#7a5a9a",
+  "theme": "amber",
+  "wiki": "SAM Coupé"
+ },
+ {
+  "name": "PC DOS",
+  "brand": "Micro-ordinateurs",
+  "color": "#4a5a6a",
+  "theme": "crt",
+  "wiki": "IBM Personal Computer"
+ },
+ {
+  "name": "PC Windows",
+  "brand": "Micro-ordinateurs",
+  "color": "#2a7ac0",
+  "theme": "beige",
+  "wiki": "IBM PC compatible"
+ },
+ {
+  "name": "Macintosh",
+  "brand": "Micro-ordinateurs",
+  "color": "#8a8a95",
+  "theme": "paper",
+  "wiki": "Macintosh 128K"
+ },
+ {
+  "name": "Commodore 128",
+  "brand": "Micro-ordinateurs",
+  "color": "#4f6fa8",
+  "theme": "crt",
+  "wiki": "Commodore 128"
+ }
+]

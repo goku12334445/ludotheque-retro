@@ -1,0 +1,31 @@
+Chiptunes libres utilisées par la Ludothèque rétro
+
+Toutes les pistes sont sous CC0 (domaine public), via OpenGameArt.org.
+Aucune obligation d'attribution, crédits fournis par respect pour les auteurs.
+
+MintoDog — https://opengameart.org/users/mintodog
+  plains.mp3        Plaines            https://opengameart.org/content/plains-stage
+  mountain.mp3      Montagne           https://opengameart.org/content/mountain-stage
+  forest.mp3        Forêt              https://opengameart.org/content/forest-stage
+  underground.mp3   Souterrain         https://opengameart.org/content/underground-stage
+  beach.mp3         Plage              https://opengameart.org/content/beach-stage
+  amusement.mp3     Parc d'attractions https://opengameart.org/content/amusement-park-stage
+  snow.mp3          Neige              https://opengameart.org/content/snow-stage
+  castle.mp3        Château            https://opengameart.org/content/castle-stage
+  boss.mp3          Boss               https://opengameart.org/content/8bit-action-boss-battle
+  boss-final.mp3    Boss final         https://opengameart.org/content/8bit-action-boss-battle
+  select.mp3        Sélection          https://opengameart.org/content/8bit-action-stage-select
+  Licence : CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+Juhani Junkala — https://opengameart.org/content/4-chiptunes-adventure
+  junkala-stage.ogg  Aventure 1
+  junkala-boss.ogg   Combat 2
+  Licence : CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+Sygil — https://opengameart.org/content/8-bit-the-hero
+  hero.ogg           Le Héros
+  Licence : CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+Fupi — https://opengameart.org/content/dreamtune
+  dreamtune.ogg      Rêverie
+  Licence : CC0 — https://creativecommons.org/publicdomain/zero/1.0/

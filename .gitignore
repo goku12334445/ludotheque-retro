@@ -1,0 +1,31 @@
+# Personal collection data and photos
+/data/catalogue*.json
+/data/corbeille/
+/data/consoles-img/
+/images/
+
+# Local Python files
+__pycache__/
+*.py[cod]
+
+# Android Studio and Gradle output
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/**/build/
+
+# Generated installers and signing material
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+/android/keystore.properties
+
+# Local environment files
+.env
+.env.*
+!.env.example

@@ -1,0 +1,50 @@
+LUDOTHEQUE RETRO
+================
+
+Lancer
+  Windows      : double-clique sur Lancer.bat
+  Mac / Linux  : lancer.sh (dans un terminal : ./lancer.sh)
+Le navigateur s'ouvre tout seul. Ferme la fenetre noire pour arreter.
+Il faut Python 3 (https://www.python.org/downloads/, coche "Add Python to PATH").
+Rien d'autre a installer. Si tu remplaces les fichiers par une nouvelle version,
+ferme d'abord l'ancienne fenetre noire, puis relance.
+
+Ou sont tes donnees (tout est sur ton disque, a cote de ces fichiers)
+  data/catalogue.json   toutes les fiches (titre, console, note, etat, notice, description)
+  images/<Console>/     les photos, rangees dans un dossier par console
+  data/corbeille/       photos supprimees ou remplacees (tu peux les recuperer)
+  data/catalogue.backup.json   copie automatique avant chaque modification
+Sauvegarde : copie simplement les dossiers data et images.
+
+Utiliser sur le telephone (bouton "Sur le telephone" en haut)
+  Le PC est le serveur, le telephone ouvre la meme ludotheque : photos, fiches, tri, tout.
+  1. PC et telephone sur le meme Wi-Fi.
+  2. Clique sur le bouton : un QR code apparait. Scanne-le avec l'appareil photo du telephone.
+  3. Ajoute un jeu depuis le telephone : "Prendre une photo" ouvre l'appareil photo.
+  Tout ce qui est fait sur l'un apparait sur l'autre en quelques secondes.
+  Astuce Android : menu de Chrome > "Ajouter a l'ecran d'accueil".
+  Windows demande peut-etre d'autoriser Python sur les reseaux prives : accepte.
+  Securite : le lien est secret (a ne pas partager), n'existe que pendant que le mode est actif
+  et s'eteint tout seul apres 8 h (ou avec le bouton "Desactiver"). A eviter sur un Wi-Fi public.
+
+Detourage automatique
+  Quand tu ajoutes une photo, l'appli repere la forme du jeu et retire le fond (case
+  "Detourer le jeu automatiquement", cochee par defaut). Tu vois le resultat avant d'enregistrer ;
+  decoche la case pour garder la photo entiere.
+  Pour un bon resultat : pose le jeu sur un fond uni (drap, feuille, table claire ou sombre),
+  bien eclaire, avec un peu de marge autour. Si l'appli ne repere rien, elle garde la photo entiere.
+  Les photos detourees sont enregistrees en .webp (transparentes), les autres en .jpg.
+
+Photos des consoles et themes
+  Chaque dossier de console montre la photo de la console. Au premier affichage, le programme
+  la telecharge depuis Wikipedia (internet necessaire) et la garde dans data/consoles-img/.
+  Mauvaise photo ou pas de photo ? Mets ton propre fichier dans data/consoles-img/ :
+  NomExactDeLaConsole.jpg (ou .png / .webp), par exemple "Game Boy.jpg". Il est utilise en priorite.
+  Chaque console a son theme (16 styles : pixel, LCD, ecran vert, neon, plan technique...), regle par
+  le champ "theme" de consoles.json. Pour un theme different a chaque ouverture, mets
+  THEME_MODE = 'random' en haut de app.js.
+
+Ajouter une console qui n'existe pas : bouton "Nouvelle console" sur l'accueil.
+La liste des consoles de base est dans consoles.json (modifiable).
+
+Licence : qrcode.js = qrcode-generator (Kazuhiko Arase), licence MIT.
