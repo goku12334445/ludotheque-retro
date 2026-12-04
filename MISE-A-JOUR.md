@@ -1,4 +1,4 @@
-# Mise à jour — Ludothèque rétro 1.3.4
+# Mise à jour — Ludothèque rétro 1.3.5
 
 Date : 04/12/2026
 APK : `LudothequeRetro-debug.apk`
@@ -6,7 +6,7 @@ APK : `LudothequeRetro-debug.apk`
 ## À lire avant d’installer
 
 - Ouvre l’ancienne version et fais **Partager → Exporter un fichier** avant de mettre à jour.
-- Installe la 1.3.4 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
+- Installe la 1.3.5 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
 - La 1.1 avait déjà corrigé le port fixe `45678` et la sauvegarde native. Les données perdues avant la 1.1 ne sont toujours pas récupérées automatiquement.
 - La recherche en ligne utilise Internet et n’envoie le titre du jeu que lorsque tu appuies sur **Chercher en ligne**.
 
@@ -44,6 +44,11 @@ APK : `LudothequeRetro-debug.apk`
 
 - **Protection des photos pendant la synchronisation** : une fiche reçue sans photo ne remplace plus une photo déjà présente et lisible sur le téléphone.
 - **Avertissements plus clairs** : la réception précise si les photos manquent dans le partage et recommande de mettre à jour l'appareil qui envoie avant de refaire le QR.
+
+## Nouveautés 1.3.5
+
+- **Mise à jour intégrée** : l'application Android vérifie les versions disponibles sur GitHub à son ouverture et propose de télécharger puis d'installer la nouvelle version.
+- Android demande toujours de confirmer l'installation. Selon les réglages du téléphone, il peut aussi demander d'autoriser Ludothèque rétro à installer des applications.
 
 ## Rechercher une fiche en ligne
 

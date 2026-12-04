@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private static final int ASK_CAMERA = 42;
     private WebView web;
     private AssetServer server;
+    private AppUpdater updater;
     private ValueCallback<Uri[]> pendingFiles;
     private Uri cameraUri;
     private File cameraFile;
@@ -62,7 +63,13 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (updater == null) updater = new AppUpdater(MainActivity.this);
+                updater.checkIfNeeded();
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -134,6 +141,15 @@ public class MainActivity extends Activity {
         localFile = new AtomicFile(new File(getFilesDir(), "ludo-local.json"));
         web.addJavascriptInterface(new Bridge(), "LudoNative");
         web.loadUrl("http://127.0.0.1:" + server.getPort() + "/index.html?offline=1");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (updater != null) {
+            updater.onResume();
+            updater.checkIfNeeded();
+        }
     }
 
     public class Bridge {
@@ -270,6 +286,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (updater != null) updater.close();
         if (server != null) server.stop();
         if (web != null) web.destroy();
         super.onDestroy();

@@ -24,6 +24,9 @@ et fonctionne sans le serveur Python et sans Internet.
 4. CE QUE FAIT L'APPLICATION
    - Sert le site depuis un mini-serveur local (127.0.0.1) : photos, vidéos,
      musiques et polices fonctionnent hors-ligne.
+   - Vérifie les mises à jour sur GitHub à l'ouverture quand Internet est
+     disponible. L'installation est toujours confirmée par Android; le système
+     peut demander l'autorisation d'installer depuis cette application.
    - Enregistre les jeux ajoutés/modifiés et les photos dans le stockage de
      l'application (IndexedDB).
    - Bouton « Synchroniser » :
