@@ -1,4 +1,4 @@
-# Mise à jour — Ludothèque rétro 1.3.5
+# Mise à jour — Ludothèque rétro 1.3.6
 
 Date : 04/12/2026
 APK : `LudothequeRetro-debug.apk`
@@ -6,7 +6,7 @@ APK : `LudothequeRetro-debug.apk`
 ## À lire avant d’installer
 
 - Ouvre l’ancienne version et fais **Partager → Exporter un fichier** avant de mettre à jour.
-- Installe la 1.3.5 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
+- Installe la 1.3.6 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
 - La 1.1 avait déjà corrigé le port fixe `45678` et la sauvegarde native. Les données perdues avant la 1.1 ne sont toujours pas récupérées automatiquement.
 - La recherche en ligne utilise Internet et n’envoie le titre du jeu que lorsque tu appuies sur **Chercher en ligne**.
 
@@ -50,6 +50,13 @@ APK : `LudothequeRetro-debug.apk`
 - **Mise à jour intégrée** : l'application Android vérifie les versions disponibles sur GitHub à son ouverture et propose de télécharger puis d'installer la nouvelle version.
 - Android demande toujours de confirmer l'installation. Selon les réglages du téléphone, il peut aussi demander d'autoriser Ludothèque rétro à installer des applications.
 
+## Nouveautés 1.3.6
+
+- **Détourage amélioré** : le fond tient mieux compte des variations radiales de lumière, pour éviter de découper un faux objet sur un fond dégradé.
+- **Ajout de photos sur mobile** : les boutons caméra et galerie sont visibles sur les petits écrans, avec des conseils de prise de vue plus clairs.
+- **Confidentialité Android renforcée** : l'APK n'embarque pas le catalogue personnel ni les images locales de jeux.
+- **Relance fiable du détourage** : une opération annulée peut être relancée et les traitements concurrents sont évités.
+
 ## Rechercher une fiche en ligne
 
 1. Ajoute un jeu et saisis son titre.
@@ -80,7 +87,7 @@ Sans clé RAWG, la recherche par titre peut fournir une description Wikipédia. 
 
 ## Version web
 
-Remplacer les fichiers du site par ceux du projet, puis recharger la page. Le service worker passe en cache `v7` pour charger les nouveaux fichiers.
+Remplacer les fichiers du site par ceux du projet, puis recharger la page. Le service worker passe en cache `v9` pour charger les nouveaux fichiers.
 
 ## Fichiers principaux modifiés
 
