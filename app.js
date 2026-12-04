@@ -325,6 +325,7 @@ async function importBackup(source) {
     }
     if (useIncoming) current = g;
     let photo = current.photo || '';
+    if (useIncoming && !incomingPhoto && old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
     if (pic) {
       const blob = dataUrlToBlob(pic);
       if (!blob) {
@@ -1481,8 +1482,9 @@ async function applyImport(source, label) {
     if (n.added) parts.push(plural(n.added, 'jeu ajouté', 'jeux ajoutés'));
     if (n.updated) parts.push(plural(n.updated, 'jeu mis à jour', 'jeux mis à jour'));
     if (n.pictures) parts.push(plural(n.pictures, 'photo', 'photos'));
-    if (n.missingPhotos.length) parts.push(plural(n.missingPhotos.length, 'photo introuvable', 'photos introuvables'));
-    syncNotice(parts.length ? `${label} : ${parts.join(', ')}.` : `${label} : rien de nouveau à récupérer.`, n.missingPhotos.length ? 'warn' : 'ok');
+    if (n.missingPhotos.length) parts.push(plural(n.missingPhotos.length, 'photo absente du partage reçu', 'photos absentes du partage reçu'));
+    const recovery = n.missingPhotos.length ? ' Mets aussi l’appareil qui envoie à jour, puis refais le QR depuis celui qui a encore les photos.' : '';
+    syncNotice(parts.length ? `${label} : ${parts.join(', ')}.${recovery}` : `${label} : rien de nouveau à récupérer.`, n.missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
 }
 async function decodeQrFile(file) {
@@ -1554,7 +1556,7 @@ async function sharePhone() {
     if (!r.ok) throw new Error(info.error || text.trim() || `Partage impossible (${r.status}).`);
     if (!info.url) throw new Error('Lien de partage indisponible.');
     renderQr(info.url);
-    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} : elles ne seront pas envoyées.` : '';
+    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} sur ce téléphone : elles ne seront pas envoyées.` : '';
     syncNotice('QR prêt. Scanne-le depuis le PC ou un autre téléphone (même Wi-Fi).' + warning, missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
   finally { btn.disabled = false; btn.textContent = 'Partager'; }
@@ -1642,7 +1644,7 @@ $('#syncExport').addEventListener('click', async () => {
     if (!data || !Array.isArray(data.jeux)) throw new Error('Export impossible.');
     downloadBackup(data);
     const result = NATIVE_SHARE ? 'Sauvegarde prête : choisis où l’envoyer.' : `Sauvegarde téléchargée : ${plural(data.jeux.length, 'jeu', 'jeux')}.`;
-    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} : elles ne sont pas dans la sauvegarde.` : '';
+    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} sur cet appareil : elles ne sont pas dans la sauvegarde.` : '';
     syncNotice(result + warning, missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
   finally { btn.disabled = false; btn.textContent = NATIVE_SHARE ? 'Partager un fichier' : 'Exporter un fichier'; }

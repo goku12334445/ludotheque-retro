@@ -1,4 +1,4 @@
-# Mise à jour — Ludothèque rétro 1.3.3
+# Mise à jour — Ludothèque rétro 1.3.4
 
 Date : 04/12/2026
 APK : `LudothequeRetro-debug.apk`
@@ -6,7 +6,7 @@ APK : `LudothequeRetro-debug.apk`
 ## À lire avant d’installer
 
 - Ouvre l’ancienne version et fais **Partager → Exporter un fichier** avant de mettre à jour.
-- Installe la 1.3.3 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
+- Installe la 1.3.4 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
 - La 1.1 avait déjà corrigé le port fixe `45678` et la sauvegarde native. Les données perdues avant la 1.1 ne sont toujours pas récupérées automatiquement.
 - La recherche en ligne utilise Internet et n’envoie le titre du jeu que lorsque tu appuies sur **Chercher en ligne**.
 
@@ -39,6 +39,11 @@ APK : `LudothequeRetro-debug.apk`
 - **Synchronisation des photos** : l'export inclut maintenant aussi les photos locales qui ne sont pas dans IndexedDB, notamment les anciennes photos encore accessibles dans les fichiers de l'application.
 - **Réparation à l'import** : une photo reçue peut être ajoutée même si la fiche existe déjà sur l'appareil, lorsque sa photo locale est introuvable.
 - Si une photo source est réellement absente, l'écran de synchronisation le signale au lieu de l'ignorer silencieusement.
+
+## Nouveautés 1.3.4
+
+- **Protection des photos pendant la synchronisation** : une fiche reçue sans photo ne remplace plus une photo déjà présente et lisible sur le téléphone.
+- **Avertissements plus clairs** : la réception précise si les photos manquent dans le partage et recommande de mettre à jour l'appareil qui envoie avant de refaire le QR.
 
 ## Rechercher une fiche en ligne
 
