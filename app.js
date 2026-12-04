@@ -272,23 +272,29 @@ function dataUrlToBlob(url) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type: m[1] || 'image/jpeg' });
 }
-async function exportLocal(localOnly = false) {
+async function readPhotoBlob(ref) {
+  if (!ref) return null;
+  if (ref.startsWith(PHOTO_PREFIX)) return (await idbGet(ref.slice(PHOTO_PREFIX.length))) || null;
+  const path = 'images/' + ref.split('/').map(encodeURIComponent).join('/');
+  const response = await fetch(path, { cache: 'no-store' });
+  return response.ok ? response.blob() : null;
+}
+async function exportLocal() {
   const photos = {};
+  const missingPhotos = [];
+  const seen = new Set();
   for (const g of games) {
     const ref = g.photo;
-    if (!ref || photos[ref]) continue;
-    if (localOnly && !ref.startsWith(PHOTO_PREFIX)) continue;
-    try {
-      let blob = null;
-      if (ref.startsWith(PHOTO_PREFIX)) blob = await idbGet(ref.slice(PHOTO_PREFIX.length));
-      else {
-        const r = await fetch('images/' + ref.split('/').map(encodeURIComponent).join('/'));
-        if (r.ok) blob = await r.blob();
-      }
-      if (blob) photos[ref] = await blobToDataUrl(blob);
-    } catch { /* photo illisible */ }
+    if (!ref || seen.has(ref)) continue;
+    seen.add(ref);
+    const blob = await readPhotoBlob(ref);
+    if (blob) photos[ref] = await blobToDataUrl(blob);
+    else missingPhotos.push(g.titre);
   }
-  return { app: 'ludotheque', version: 1, exportedAt: Date.now(), jeux: dedupeGames(games), consoles: customConsoles, photos };
+  return {
+    data: { app: 'ludotheque', version: 1, exportedAt: Date.now(), jeux: dedupeGames(games), consoles: customConsoles, photos },
+    missingPhotos
+  };
 }
 async function importBackup(source) {
   const data = typeof source === 'string' ? JSON.parse(source) : source;
@@ -300,36 +306,52 @@ async function importBackup(source) {
     try { customConsoles = (await createConsole(name)).consoles; } catch { /* console ignorée */ }
   }
   let added = 0, updated = 0, pictures = 0, skipped = 0;
+  const missingPhotos = [];
   for (const g of data.jeux) {
     if (!g || typeof g.id !== 'string' || !g.titre || !g.console) { skipped++; continue; }
     const old = games.find((x) => x.id === g.id);
-    if (old && (g.updated || 0) <= (old.updated || 0)) { skipped++; continue; }
-    let photo = g.photo || '';
-    const pic = photo && data.photos && data.photos[photo];
-    if (pic) {
-      const blob = dataUrlToBlob(pic);
-      if (blob) {
-        try {
-          if (mode === 'server') photo = await savePhoto(g.id, g.titre, g.console, blob);
-          else {
-            const ext = /webp/i.test(blob.type) ? '.webp' : /png/i.test(blob.type) ? '.png' : '.jpg';
-            const key = `${g.id}-${Date.now().toString(36)}${ext}`;
-            await idbPut(key, blob);
-            if (!localPhotos.has(key)) localPhotos.set(key, URL.createObjectURL(blob));
-            photo = PHOTO_PREFIX + key;
-          }
-          pictures++;
-        } catch { photo = old ? old.photo : ''; }
+    const useIncoming = !old || (g.updated || 0) > (old.updated || 0);
+    const incomingPhoto = g.photo || '';
+    const pic = incomingPhoto && data.photos && data.photos[incomingPhoto];
+    let current = old;
+    if (old && !useIncoming) {
+      if (pic) {
+        if (await readPhotoBlob(old.photo)) { skipped++; continue; }
+      } else {
+        if (old.photo && !(await readPhotoBlob(old.photo)) && incomingPhoto) missingPhotos.push(g.titre);
+        skipped++;
+        continue;
       }
     }
-    try {
-      const saved = await saveGame({ ...g, photo });
-      putGame(saved);
-      if (old) updated++; else added++;
-    } catch { skipped++; }
+    if (useIncoming) current = g;
+    let photo = current.photo || '';
+    if (pic) {
+      const blob = dataUrlToBlob(pic);
+      if (!blob) {
+        missingPhotos.push(g.titre);
+        if (useIncoming && old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
+        else photo = '';
+      } else {
+        if (mode === 'server') photo = await savePhoto(current.id, current.titre, current.console, blob);
+        else {
+          const ext = /webp/i.test(blob.type) ? '.webp' : /png/i.test(blob.type) ? '.png' : '.jpg';
+          const key = `${current.id}-${Date.now().toString(36)}${ext}`;
+          await idbPut(key, blob);
+          if (!localPhotos.has(key)) localPhotos.set(key, URL.createObjectURL(blob));
+          photo = PHOTO_PREFIX + key;
+        }
+        pictures++;
+      }
+    } else if (useIncoming && incomingPhoto) {
+      if (old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
+      else { photo = ''; missingPhotos.push(g.titre); }
+    }
+    const saved = await saveGame({ ...current, photo });
+    putGame(saved);
+    if (old) updated++; else added++;
   }
   buildConsoles(); fillConsoleSelect(); render();
-  return { added, updated, pictures, skipped };
+  return { added, updated, pictures, missingPhotos, skipped };
 }
 
 /* ---------- Utilitaires ---------- */
@@ -1459,7 +1481,8 @@ async function applyImport(source, label) {
     if (n.added) parts.push(plural(n.added, 'jeu ajouté', 'jeux ajoutés'));
     if (n.updated) parts.push(plural(n.updated, 'jeu mis à jour', 'jeux mis à jour'));
     if (n.pictures) parts.push(plural(n.pictures, 'photo', 'photos'));
-    syncNotice(parts.length ? `${label} : ${parts.join(', ')}.` : `${label} : rien de nouveau à récupérer.`, 'ok');
+    if (n.missingPhotos.length) parts.push(plural(n.missingPhotos.length, 'photo introuvable', 'photos introuvables'));
+    syncNotice(parts.length ? `${label} : ${parts.join(', ')}.` : `${label} : rien de nouveau à récupérer.`, n.missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
 }
 async function decodeQrFile(file) {
@@ -1523,7 +1546,7 @@ async function sharePhone() {
   btn.textContent = 'Préparation…';
   syncNotice('Préparation du partage…');
   try {
-    const data = await exportLocal(true);
+    const { data, missingPhotos } = await exportLocal();
     const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     const text = await r.text();
     let info = {};
@@ -1531,7 +1554,8 @@ async function sharePhone() {
     if (!r.ok) throw new Error(info.error || text.trim() || `Partage impossible (${r.status}).`);
     if (!info.url) throw new Error('Lien de partage indisponible.');
     renderQr(info.url);
-    syncNotice('QR prêt. Scanne-le depuis le PC ou un autre téléphone (même Wi-Fi).', 'ok');
+    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} : elles ne seront pas envoyées.` : '';
+    syncNotice('QR prêt. Scanne-le depuis le PC ou un autre téléphone (même Wi-Fi).' + warning, missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
   finally { btn.disabled = false; btn.textContent = 'Partager'; }
 }
@@ -1612,10 +1636,14 @@ $('#syncExport').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Préparation…';
   try {
-    const data = mode === 'server' ? await api('/api/export') : await exportLocal();
+    let data, missingPhotos = [];
+    if (mode === 'server') data = await api('/api/export');
+    else ({ data, missingPhotos } = await exportLocal());
     if (!data || !Array.isArray(data.jeux)) throw new Error('Export impossible.');
     downloadBackup(data);
-    syncNotice(NATIVE_SHARE ? 'Sauvegarde prête : choisis où l’envoyer.' : `Sauvegarde téléchargée : ${plural(data.jeux.length, 'jeu', 'jeux')}.`, 'ok');
+    const result = NATIVE_SHARE ? 'Sauvegarde prête : choisis où l’envoyer.' : `Sauvegarde téléchargée : ${plural(data.jeux.length, 'jeu', 'jeux')}.`;
+    const warning = missingPhotos.length ? ` ${plural(missingPhotos.length, 'photo introuvable', 'photos introuvables')} : elles ne sont pas dans la sauvegarde.` : '';
+    syncNotice(result + warning, missingPhotos.length ? 'warn' : 'ok');
   } catch (err) { syncNotice(err.message, 'bad'); }
   finally { btn.disabled = false; btn.textContent = NATIVE_SHARE ? 'Partager un fichier' : 'Exporter un fichier'; }
 });
