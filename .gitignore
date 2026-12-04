@@ -1,8 +1,13 @@
 # Personal collection data and photos
 /data/catalogue*.json
 /data/corbeille/
-/data/consoles-img/
-/images/
+/data/consoles-img/*
+!/data/consoles-img/*.jpg
+!/data/consoles-img/*.jpeg
+!/data/consoles-img/*.png
+!/data/consoles-img/*.webp
+/images/*
+!/images/boot-*.webm
 
 # Local Python files
 __pycache__/

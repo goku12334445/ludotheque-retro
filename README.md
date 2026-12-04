@@ -21,10 +21,12 @@ automatiquement les ressources web dans l'application. Plus d'informations :
 
 ## Vie privée
 
-La collection, ses sauvegardes, les photos et les caches locaux ne sont pas
-inclus dans Git. Ils restent sur l'appareil où l'application est utilisée.
-L'APK compilé et les fichiers de configuration Android locaux sont également
-exclus.
+Le catalogue de jeux, ses sauvegardes, la corbeille et les photos personnelles
+de jeux ne sont pas inclus dans Git. Ils restent sur l'appareil où l'application
+est utilisée. Seules les photos des consoles (`data/consoles-img/`) et les
+animations de démarrage (`images/boot-*.webm`) sont incluses pour que
+l'application puisse les afficher hors ligne. L'APK compilé et les fichiers de
+configuration Android locaux sont également exclus.
 
 ## Bibliothèques et médias
 
