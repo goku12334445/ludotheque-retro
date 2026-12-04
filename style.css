@@ -190,10 +190,11 @@ h2{margin:0 0 16px}
 .photo-zone img{max-width:100%;max-height:230px;border-radius:8px;border:2px solid var(--ink)}
 .photo-zone p{margin:0;color:var(--muted);font-size:14px}
 .photo-zone .check{font-size:14px;margin-top:4px}
+.photo-zone .photo-hint{font-size:12px}
 .photo-status{min-height:1.4em;font-weight:600}
 .photo-zone img.cut{background:repeating-conic-gradient(#e3e6ee 0 25%,#fff 0 50%) 0 0/16px 16px}
 .only-touch{display:none}
-@media (pointer:coarse){.only-touch{display:inline-block}}
+@media (pointer:coarse),(max-width:700px){.only-touch{display:inline-block}}
 .photo-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .crop{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
 .crop-help{margin:0;color:var(--muted);font-size:14px;text-align:center}

@@ -70,7 +70,7 @@
 
     <div class="photo-zone" id="drop" tabindex="0">
       <img id="preview" alt="" hidden>
-      <p id="dropHint">Glisse une image ici, colle-la (Ctrl+V) ou</p>
+      <p id="dropHint">Ajoute une photo du jeu.</p>
       <div class="photo-actions">
         <label class="btn small only-touch" for="photoCam">Prendre une photo</label>
         <label class="btn small" for="photoFile">Choisir une photo</label>
@@ -82,12 +82,13 @@
       </div>
       <input id="photoFile" type="file" accept="image/*" hidden>
       <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+      <p class="photo-hint">Un fond uni et une bonne lumière facilitent le détourage.</p>
       <label class="check"><input type="checkbox" id="cutToggle" checked> Détourer le jeu automatiquement</label>
       <p class="photo-status" id="photoStatus" role="status"></p>
     </div>
 
     <div class="crop" id="crop" hidden>
-      <p class="crop-help">Fais glisser la photo, puis zoome pour cadrer le jeu.</p>
+      <p class="crop-help">Fais glisser la photo et utilise le zoom pour cadrer le jeu.</p>
       <div class="crop-view" id="cropView"><img id="cropImg" alt=""></div>
       <label class="crop-zoom">Zoom <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
       <div class="photo-actions">

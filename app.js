@@ -752,6 +752,7 @@ function refreshSubmit() {
   const btn = form.querySelector('[type=submit]');
   if (!btn) return;
   btn.disabled = cutting || saving;
+  $('#btnRecut').disabled = cutting || saving;
   btn.textContent = saving ? 'Enregistrement…' : 'Enregistrer';
 }
 function formError(msg) {
@@ -1280,7 +1281,13 @@ $('#btnRecut').addEventListener('click', async () => {
 $('#cutToggle').addEventListener('change', async (e) => {
   localStorage.setItem('detour', e.target.checked ? '1' : '0');
   if (e.target.checked) await ensureCut();
-  else { cutJob++; cutting = false; refreshSubmit(); $('#photoStatus').textContent = ''; }
+  else {
+    cutJob++;
+    cutting = false;
+    if (!draft.cut) draft.tried = false;
+    refreshSubmit();
+    $('#photoStatus').textContent = '';
+  }
   updatePreview();
 });
 $('#cropZoom').addEventListener('input', (e) => {
@@ -1752,7 +1759,7 @@ $('#rawgKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.pr
   catch {
     $('#view').replaceChildren(h('div', { class: 'offline' },
       h('h2', { text: 'Catalogue inaccessible' }),
-      h('p', { text: 'Le fichier data/catalogue.json est introuvable. Réinstalle l’application ou relance le programme.' })));
+      h('p', { text: 'Impossible d’ouvrir la collection sur cet appareil. Vérifie le stockage disponible, puis relance l’application.' })));
     return;
   }
   if (mode === 'local') await loadLocalPhotos();

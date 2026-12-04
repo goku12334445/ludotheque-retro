@@ -18,6 +18,8 @@ Ouvrir le dossier `android/` avec Android Studio, puis compiler avec
 **Build > Build Bundle(s) / APK(s) > Build APK(s)**. Le script Gradle recopie
 automatiquement les ressources web dans l'application. Plus d'informations :
 [`android/README-ANDROID.txt`](android/README-ANDROID.txt).
+Le catalogue personnel `data/catalogue.json` n'est pas embarqué dans l'APK :
+chaque nouvelle installation Android démarre avec une collection vide.
 
 ## Vie privée
 

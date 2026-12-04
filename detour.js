@@ -38,30 +38,36 @@
     return out;
   }
 
-  function solve3(M, r) {
-    const a = [M[0].concat(r[0]), M[1].concat(r[1]), M[2].concat(r[2])];
-    for (let i = 0; i < 3; i++) {
+  function solve(M, r) {
+    const n = r.length, a = M.map((row, i) => row.concat(r[i]));
+    for (let i = 0; i < n; i++) {
       let p = i;
-      for (let j = i + 1; j < 3; j++) if (Math.abs(a[j][i]) > Math.abs(a[p][i])) p = j;
+      for (let j = i + 1; j < n; j++) if (Math.abs(a[j][i]) > Math.abs(a[p][i])) p = j;
       if (Math.abs(a[p][i]) < 1e-9) return null;
       [a[i], a[p]] = [a[p], a[i]];
-      for (let j = i + 1; j < 3; j++) { const f = a[j][i] / a[i][i]; for (let k = i; k < 4; k++) a[j][k] -= f * a[i][k]; }
+      for (let j = i + 1; j < n; j++) { const f = a[j][i] / a[i][i]; for (let k = i; k <= n; k++) a[j][k] -= f * a[i][k]; }
     }
-    const x = [0, 0, 0];
-    for (let i = 2; i >= 0; i--) { let s = a[i][3]; for (let k = i + 1; k < 3; k++) s -= a[i][k] * x[k]; x[i] = s / a[i][i]; }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) { let s = a[i][n]; for (let k = i + 1; k < n; k++) s -= a[i][k] * x[k]; x[i] = s / a[i][i]; }
     return x;
   }
 
-  // Plan (dégradé de lumière) c0 + c1*x + c2*y ajusté sur les pixels de bord retenus
-  function fitPlane(ids, use, ch, w, h) {
-    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0, sv = 0, sxv = 0, syv = 0;
+  // Surface colorée avec un éclairage radial, ajustée sur les pixels de bord retenus
+  function fitSurface(ids, use, ch, w, h) {
+    const size = 4, M = Array.from({ length: size }, () => new Array(size).fill(0)), r = new Array(size).fill(0);
+    let n = 0, sv = 0;
     for (let k = 0; k < ids.length; k++) {
       if (!use[k]) continue;
       const i = ids[k], x = (i % w) / w - 0.5, y = Math.floor(i / w) / h - 0.5, v = ch[i];
-      n++; sx += x; sy += y; sxx += x * x; sxy += x * y; syy += y * y; sv += v; sxv += x * v; syv += y * v;
+      const b = [1, x, y, Math.hypot(x, y)];
+      n++; sv += v;
+      for (let a = 0; a < size; a++) {
+        r[a] += b[a] * v;
+        for (let c = 0; c < size; c++) M[a][c] += b[a] * b[c];
+      }
     }
-    if (!n) return [0, 0, 0];
-    return solve3([[n, sx, sy], [sx, sxx, sxy], [sy, sxy, syy]], [sv, sxv, syv]) || [sv / n, 0, 0];
+    if (!n) return [0, 0, 0, 0];
+    return solve(M, r) || [sv / n, 0, 0, 0];
   }
 
   const median = (arr) => { const s = Float32Array.from(arr).sort(); return s.length ? s[s.length >> 1] : 0; };
@@ -105,10 +111,12 @@
 
   function components(mask, w, h) {
     const n = w * h, lab = new Int32Array(n), st = new Int32Array(n), comps = [null];
+    const maxComponents = Math.max(128, Math.min(4096, Math.floor(n * 0.02)));
     let nl = 0;
     for (let s = 0; s < n; s++) {
       if (!mask[s] || lab[s]) continue;
       nl++; let sp = 0, area = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+      if (nl > maxComponents) return null;
       st[sp++] = s; lab[s] = nl;
       while (sp) {
         const p = st[--sp], x = p % w, y = (p - x) / w;
@@ -144,7 +152,7 @@
     const n = w * h;
     const lab = toLab(px, n).map((c) => boxBlur(c, w, h, 1));
 
-    // 1. fond : plan de couleur ajusté sur les quatre coins (le jeu occupe souvent le centre
+    // 1. fond : surface de couleur ajustée sur les quatre coins (le jeu occupe souvent le centre
     //    et touche les bords : le pourtour complet fausserait la couleur du fond).
     const rw = Math.max(4, Math.round(0.08 * Math.min(w, h))), ids = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -152,15 +160,18 @@
       if (side && edge) ids.push(y * w + x);
     }
     const use = new Uint8Array(ids.length).fill(1);
-    let coef = lab.map((c) => fitPlane(ids, use, c, w, h));
-    const pred = (c, i) => coef[c][0] + coef[c][1] * ((i % w) / w - 0.5) + coef[c][2] * (Math.floor(i / w) / h - 0.5);
+    let coef = lab.map((c) => fitSurface(ids, use, c, w, h));
+    const pred = (c, i) => {
+      const x = (i % w) / w - 0.5, y = Math.floor(i / w) / h - 0.5, a = coef[c];
+      return a[0] + a[1] * x + a[2] * y + a[3] * Math.hypot(x, y);
+    };
     const dist = (i) => {
       const dl0 = lab[0][i] - pred(0, i), dl = dl0 * (dl0 < 0 ? WL_DARK : WL_LIGHT), da = lab[1][i] - pred(1, i), db = lab[2][i] - pred(2, i);
       return Math.sqrt(dl * dl + da * da + db * db);
     };
     const mags = ids.map(dist), lim = median(mags) * 3 + 3;
     mags.forEach((m, k) => { use[k] = m <= lim ? 1 : 0; });
-    coef = lab.map((c) => fitPlane(ids, use, c, w, h));
+    coef = lab.map((c) => fitSurface(ids, use, c, w, h));
     const edge = []; ids.forEach((i, k) => { if (use[k]) edge.push(dist(i)); });
     const noise = percentile(edge, 0.95);
     if (noise > MAX_BACKGROUND_NOISE) return null;
@@ -223,7 +234,9 @@
     fillHoles(mask, w, h, holes);
 
     // on garde la forme la plus grosse et la plus centrée
-    const { lab: cl, comps } = components(mask, w, h);
+    const found = components(mask, w, h);
+    if (!found) return null;
+    const { lab: cl, comps } = found;
     if (comps.length < 2) return null;
     const diag = Math.hypot(w / 2, h / 2);
     let best = 0, bestScore = -1;
@@ -234,8 +247,8 @@
       if (score > bestScore) { bestScore = score; best = k; }
     }
     const main = comps[best];
-    const keep = new Uint8Array(n);
-    for (let i = 0; i < n; i++) keep[i] = cl[i] === best ? 1 : 0;
+    const selected = new Uint8Array(comps.length);
+    selected[best] = 1;
     // morceaux proches de la forme principale (télécommande, câble, notice…) : on les garde aussi
     for (let k = 1; k < comps.length; k++) {
       if (k === best) continue;
@@ -243,8 +256,10 @@
       if (c.area < main.area * 0.06) continue;
       const pad = Math.max(6, Math.round(0.04 * Math.max(w, h)));
       if (c.x1 < main.x0 - pad || c.x0 > main.x1 + pad || c.y1 < main.y0 - pad || c.y0 > main.y1 + pad) continue;
-      for (let i = 0; i < n; i++) if (cl[i] === k) keep[i] = 1;
+      selected[k] = 1;
     }
+    const keep = new Uint8Array(n);
+    for (let i = 0; i < n; i++) keep[i] = selected[cl[i]] ? 1 : 0;
 
     // recolle les zones transparentes internes (trou central d’un CD, reflets, poignée…)
     // fermeture large : les trous et les fentes se bouchent, le contour extérieur est conservé

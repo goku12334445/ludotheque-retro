@@ -1,4 +1,4 @@
-const CACHE = 'ludotheque-v8';
+const CACHE = 'ludotheque-v9';
 const SHELL = ['./', 'index.html', 'style.css', 'fonts.css', 'app.js', 'qrcode.js', 'jsQR.js', 'detour.js',
   'consoles.json', 'data/catalogue.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 

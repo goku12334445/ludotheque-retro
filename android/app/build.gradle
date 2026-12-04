@@ -48,8 +48,8 @@ def syncWeb = tasks.register('syncWebAssets', Sync) {
     from(rootProject.file('..')) {
         include 'index.html', 'style.css', 'fonts.css', 'app.js', 'qrcode.js', 'jsQR.js', 'detour.js',
                 'consoles.json', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png',
-                'data/catalogue.json', 'data/consoles-img/**',
-                'images/**', 'music/**', 'fonts/**'
+                'data/consoles-img/**',
+                'images/boot-*.webm', 'music/**', 'fonts/**'
         exclude '**/LISEZMOI.txt'
     }
     into www
