@@ -1,4 +1,4 @@
-# Mise à jour — Ludothèque rétro 1.3.1
+# Mise à jour — Ludothèque rétro 1.3.2
 
 Date : 04/12/2026
 APK : `LudothequeRetro-debug.apk`
@@ -6,7 +6,7 @@ APK : `LudothequeRetro-debug.apk`
 ## À lire avant d’installer
 
 - Ouvre l’ancienne version et fais **Partager → Exporter un fichier** avant de mettre à jour.
-- Installe la 1.3.1 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
+- Installe la 1.3.2 **par-dessus** l'ancienne version. Ne désinstalle pas l'application si tu veux conserver tes fiches.
 - La 1.1 avait déjà corrigé le port fixe `45678` et la sauvegarde native. Les données perdues avant la 1.1 ne sont toujours pas récupérées automatiquement.
 - La recherche en ligne utilise Internet et n’envoie le titre du jeu que lorsque tu appuies sur **Chercher en ligne**.
 
@@ -29,6 +29,10 @@ APK : `LudothequeRetro-debug.apk`
 
 - **Médias des consoles hors ligne** : l'APK inclut maintenant les photos des consoles et leurs vidéos de démarrage. Elles sont disponibles dès l'installation, sans téléchargement initial.
 - Les données personnelles de la collection et les photos des jeux ne sont pas incluses dans l'APK.
+
+## Nouveautés 1.3.2
+
+- **Photos des consoles après mise à jour** : nouvelle adresse de cache pour les images intégrées et interdiction de mettre en cache les réponses d'erreur, afin d'éviter que d'anciennes images introuvables restent affichées après l'installation.
 
 ## Rechercher une fiche en ligne
 

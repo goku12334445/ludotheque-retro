@@ -485,7 +485,7 @@ function folderEl(e, list) {
         list.length ? h('span', { class: 'f-intro' }, h('i', { class: 'f-play', 'aria-hidden': 'true' }), 'Intro') : null)));
 }
 /* Photo d'origine de la console (téléchargée une fois par le serveur, ou ton fichier dans data/consoles-img/). */
-const consoleImgSrc = (e) => 'consoleimg/' + encodeURIComponent(e.name);
+const consoleImgSrc = (e) => 'consoleimg/' + encodeURIComponent(e.name) + '?v=1.3.2';
 function consoleImg(e, cls, fallback) {
   const img = h('img', { class: cls, src: consoleImgSrc(e), alt: e.name, loading: 'lazy', decoding: 'async' });
   img.addEventListener('error', () => img.replaceWith(fallback ? fallback() : document.createComment('')), { once: true });

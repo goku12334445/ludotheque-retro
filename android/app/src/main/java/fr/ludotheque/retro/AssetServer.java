@@ -770,7 +770,7 @@ public class AssetServer {
     private static void sendText(Socket client, int status, String text) {
         try {
             byte[] body = text.getBytes(StandardCharsets.UTF_8);
-            String head = "HTTP/1.1 " + status + " Error\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: " + body.length + "\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
+            String head = "HTTP/1.1 " + status + " Error\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: " + body.length + "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
             OutputStream out = client.getOutputStream();
             out.write(head.getBytes(StandardCharsets.UTF_8));
             out.write(body);
