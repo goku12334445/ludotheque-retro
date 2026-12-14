@@ -70,21 +70,44 @@
 
     <div class="photo-zone" id="drop" tabindex="0">
       <img id="preview" alt="" hidden>
-      <p id="dropHint">Ajoute une photo du jeu.</p>
-      <div class="photo-actions">
-        <label class="btn small only-touch" for="photoCam">Prendre une photo</label>
-        <label class="btn small" for="photoFile">Choisir une photo</label>
-        <button class="btn small" id="btnCrop" type="button" hidden>Recadrer</button>
-        <button class="btn small sq" id="btnRotL" type="button" title="Tourner à gauche" aria-label="Tourner la photo à gauche" hidden>↺</button>
-        <button class="btn small sq" id="btnRotR" type="button" title="Tourner à droite" aria-label="Tourner la photo à droite" hidden>↻</button>
-        <button class="btn small" id="btnRecut" type="button" hidden>Détourer</button>
-        <button class="btn small" id="btnClearPhoto" type="button" hidden>Retirer</button>
+      <div id="photoControls">
+        <p id="dropHint">Ajoute une photo du jeu.</p>
+        <div class="photo-actions">
+          <label class="btn small only-touch" for="photoCam">Prendre une photo</label>
+          <label class="btn small" for="photoFile">Choisir une photo</label>
+          <button class="btn small" id="btnCrop" type="button" hidden>Recadrer</button>
+          <button class="btn small sq" id="btnRotL" type="button" title="Tourner à gauche" aria-label="Tourner la photo à gauche" hidden>↺</button>
+          <button class="btn small sq" id="btnRotR" type="button" title="Tourner à droite" aria-label="Tourner la photo à droite" hidden>↻</button>
+          <button class="btn small" id="btnRecut" type="button" hidden>Détourer</button>
+          <button class="btn small" id="btnEditCut" type="button" hidden>Retoucher le détourage</button>
+          <button class="btn small" id="btnClearPhoto" type="button" hidden>Retirer</button>
+        </div>
+        <input id="photoFile" type="file" accept="image/*" hidden>
+        <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+        <p class="photo-hint">Un fond uni et une bonne lumière facilitent le détourage.</p>
+        <label class="check"><input type="checkbox" id="cutToggle" checked> Détourer le jeu automatiquement</label>
+        <p class="photo-status" id="photoStatus" role="status"></p>
       </div>
-      <input id="photoFile" type="file" accept="image/*" hidden>
-      <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
-      <p class="photo-hint">Un fond uni et une bonne lumière facilitent le détourage.</p>
-      <label class="check"><input type="checkbox" id="cutToggle" checked> Détourer le jeu automatiquement</label>
-      <p class="photo-status" id="photoStatus" role="status"></p>
+      <section class="cut-editor" id="cutEditor" aria-label="Retouche du détourage" hidden>
+        <h3>Corriger le détourage</h3>
+        <p class="cut-editor-help" id="cutEditorHelp">Passe le doigt sur le fond pour l’effacer, ou sur le jeu pour le restaurer.</p>
+        <div class="cut-canvas-wrap">
+          <canvas id="cutEditCanvas" aria-label="Aperçu du détourage à retoucher" aria-describedby="cutEditorHelp"></canvas>
+        </div>
+        <div class="cut-tools" role="group" aria-label="Outil de retouche">
+          <button class="btn small" id="cutToolErase" type="button" aria-pressed="true">Effacer le fond</button>
+          <button class="btn small" id="cutToolRestore" type="button" aria-pressed="false">Restaurer le jeu</button>
+          <button class="btn small" id="cutUndo" type="button" disabled>Annuler le trait</button>
+        </div>
+        <label class="cut-brush" for="cutBrush">Taille du pinceau <output id="cutBrushValue">34 px</output>
+          <input id="cutBrush" type="range" min="10" max="72" step="1" value="34">
+        </label>
+        <p class="cut-editor-status" id="cutEditorStatus" role="status"></p>
+        <div class="cut-editor-actions">
+          <button class="btn" id="cutEditCancel" type="button">Annuler</button>
+          <button class="btn primary" id="cutEditApply" type="button">Valider la retouche</button>
+        </div>
+      </section>
     </div>
 
     <div class="crop" id="crop" hidden>
@@ -176,7 +199,7 @@
       <h2>Synchroniser</h2>
       <button class="dlg-x" type="button" data-close="dlgSync" aria-label="Fermer">×</button>
     </div>
-    <p class="sync-lead">Récupère les jeux et photos qui manquent sur cet appareil, ou partage ta collection avec un autre appareil.</p>
+    <p class="sync-lead">Récupère les jeux et photos qui manquent, ou partage ta collection. Une sauvegarde invalide est refusée avant import ; garde un export séparé avant un transfert important.</p>
     <div class="sync-tabs" role="tablist" aria-label="Synchronisation">
       <button type="button" role="tab" data-sync-tab="recv" aria-selected="true">Recevoir</button>
       <button type="button" role="tab" data-sync-tab="send" aria-selected="false">Partager</button>
@@ -184,7 +207,7 @@
     <div class="sync-grid" id="syncGrid" data-tab="recv">
       <section class="sync-card" id="syncRecv">
         <h3>Recevoir</h3>
-        <p>Scanne le QR affiché sur l’autre appareil, ou importe une sauvegarde.</p>
+        <p>L’import ajoute les nouveautés et met à jour les fiches plus récentes. Scanne le QR de l’autre appareil ou importe une sauvegarde.</p>
         <div class="sync-actions">
           <label class="btn" for="syncScan">Scanner un QR</label>
           <input id="syncScan" type="file" accept="image/*" hidden>

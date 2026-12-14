@@ -79,7 +79,7 @@ let homeMode = 'brand', onlyMine = matchMedia('(max-width:700px)').matches, game
 let filterConsoles = new Set(), filterEtats = new Set(), filterNotice = false;
 let editingId = null, draftNote = 0, draft = emptyDraft();
 let rev = 0, isLocal = true;
-function emptyDraft() { return { orig: null, cut: null, tried: false, url: '', path: '', updated: 0 }; }
+function emptyDraft() { return { orig: null, cut: null, editData: null, tried: false, url: '', path: '', updated: 0 }; }
 
 /* ---------- Serveur ---------- */
 const TOKEN = new URLSearchParams(location.search).get('t') || ''; // mode téléphone (avant nettoyage de l’adresse)
@@ -98,6 +98,8 @@ const OFFLINE = new URLSearchParams(location.search).has('offline');
 const NATIVE_SHARE = !!(window.LudoNative && typeof window.LudoNative.shareJson === 'function');
 const NATIVE_LOCAL = !!(window.LudoNative && typeof window.LudoNative.loadLocal === 'function' && typeof window.LudoNative.saveLocal === 'function');
 const LOCAL_KEY = 'ludo.local.v1', PHOTO_PREFIX = 'idb:';
+const MAX_BACKUP_BYTES = 120 * 1024 * 1024;
+const MAX_BACKUP_PHOTO_BYTES = 20 * 1024 * 1024;
 let mode = 'server', localData = null;
 let nativeShare = false;
 const localPhotos = new Map();
@@ -264,13 +266,32 @@ async function removeConsole(name) {
 }
 const blobToDataUrl = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 function dataUrlToBlob(url) {
-  const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(url || '');
+  const m = /^data:([^;,]*)(;base64)?,(.*)$/is.exec(url || '');
   if (!m) return null;
-  if (!m[2]) return new Blob([decodeURIComponent(m[3])], { type: m[1] || 'text/plain' });
-  const bin = atob(m[3]);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], { type: m[1] || 'image/jpeg' });
+  const type = (m[1] || 'image/jpeg').toLowerCase();
+  if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(type)) return null;
+  if (m[3].length > (m[2] ? Math.ceil(MAX_BACKUP_PHOTO_BYTES * 4 / 3) + 8 : MAX_BACKUP_PHOTO_BYTES * 3)) return null;
+  let blob;
+  try {
+    if (!m[2]) blob = new Blob([decodeURIComponent(m[3])], { type });
+    else {
+      const bin = atob(m[3]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      blob = new Blob([bytes], { type });
+    }
+  } catch { return null; }
+  return blob.size > 0 && blob.size <= MAX_BACKUP_PHOTO_BYTES ? blob : null;
+}
+async function hasImageSignature(blob) {
+  const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  if (blob.type === 'image/jpeg' || blob.type === 'image/jpg')
+    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (blob.type === 'image/png')
+    return bytes.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v);
+  return blob.type === 'image/webp'
+    && bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF'
+    && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
 }
 async function readPhotoBlob(ref) {
   if (!ref) return null;
@@ -297,13 +318,53 @@ async function exportLocal() {
   };
 }
 async function importBackup(source) {
-  const data = typeof source === 'string' ? JSON.parse(source) : source;
-  if (!data || !Array.isArray(data.jeux)) throw new Error('Ce fichier n’est pas une sauvegarde de la ludothèque.');
+  let data = source;
+  if (typeof source === 'string') {
+    if (source.length > MAX_BACKUP_BYTES) throw new Error('Cette sauvegarde dépasse la taille maximale autorisée.');
+    try { data = JSON.parse(source); }
+    catch { throw new Error('Ce fichier n’est pas une sauvegarde JSON valide. Aucun changement n’a été effectué.'); }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)
+    || (data.app && data.app !== 'ludotheque')
+    || !Array.isArray(data.jeux)
+    || data.jeux.length > 100000
+    || (data.consoles !== undefined && !Array.isArray(data.consoles))
+    || (Array.isArray(data.consoles) && data.consoles.some((name) => typeof name !== 'string' || name.trim().length > 60))
+    || (data.photos !== undefined && (!data.photos || typeof data.photos !== 'object' || Array.isArray(data.photos)))) {
+    throw new Error('Ce fichier n’est pas une sauvegarde de la ludothèque. Aucun changement n’a été effectué.');
+  }
+  const ids = new Set(), photoBlobs = new Map();
+  for (const g of data.jeux) {
+    if (!g || typeof g !== 'object' || Array.isArray(g)
+      || typeof g.id !== 'string' || !/^[\w-]{1,64}$/.test(g.id)
+      || typeof g.titre !== 'string' || !g.titre.trim() || g.titre.trim().length > 120
+      || typeof g.console !== 'string' || !g.console.trim() || g.console.trim().length > 60
+      || (g.photo !== undefined && (typeof g.photo !== 'string' || g.photo.length > 200))
+      || (g.updated !== undefined && !Number.isFinite(Number(g.updated)))
+      || (g.created !== undefined && !Number.isFinite(Number(g.created)))
+      || (g.note !== undefined && (!Number.isFinite(Number(g.note)) || Number(g.note) < 0 || Number(g.note) > 5))
+      || (g.etat !== undefined && !ETATS.some((etat) => etat.id === g.etat))
+      || (g.notice !== undefined && typeof g.notice !== 'boolean')
+      || (g.description !== undefined && (typeof g.description !== 'string' || g.description.length > 2000))) {
+      throw new Error('Une fiche de la sauvegarde est invalide. Aucun changement n’a été effectué.');
+    }
+    if (ids.has(g.id)) throw new Error('La sauvegarde contient des fiches en double. Aucun changement n’a été effectué.');
+    ids.add(g.id);
+    const ref = g.photo || '';
+    if (!ref || !data.photos || !Object.prototype.hasOwnProperty.call(data.photos, ref) || !data.photos[ref]) continue;
+    if (photoBlobs.has(ref)) continue;
+    const blob = dataUrlToBlob(data.photos[ref]);
+    if (!blob) throw new Error(`La photo de « ${g.titre} » est invalide ou trop volumineuse. Aucun changement n’a été effectué.`);
+    if (!await hasImageSignature(blob)) throw new Error(`Le fichier image de « ${g.titre} » est corrompu. Aucun changement n’a été effectué.`);
+    photoBlobs.set(ref, blob);
+  }
   const remoteConsoles = Array.isArray(data.consoles) ? data.consoles : [];
   for (const n of remoteConsoles) {
-    const name = String(n || '').trim();
+    const name = n.trim();
     if (!name || customConsoles.some((c) => c.toLowerCase() === name.toLowerCase()) || consoleMap.has(name.toLowerCase())) continue;
-    try { customConsoles = (await createConsole(name)).consoles; } catch { /* console ignorée */ }
+    const result = await createConsole(name);
+    if (!result || !Array.isArray(result.consoles)) throw new Error(`Impossible de créer le dossier « ${name} ».`);
+    customConsoles = result.consoles;
   }
   let added = 0, updated = 0, pictures = 0, skipped = 0;
   const missingPhotos = [];
@@ -312,7 +373,7 @@ async function importBackup(source) {
     const old = games.find((x) => x.id === g.id);
     const useIncoming = !old || (g.updated || 0) > (old.updated || 0);
     const incomingPhoto = g.photo || '';
-    const pic = incomingPhoto && data.photos && data.photos[incomingPhoto];
+    const pic = incomingPhoto && photoBlobs.get(incomingPhoto);
     let current = old;
     if (old && !useIncoming) {
       if (pic) {
@@ -327,22 +388,15 @@ async function importBackup(source) {
     let photo = current.photo || '';
     if (useIncoming && !incomingPhoto && old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
     if (pic) {
-      const blob = dataUrlToBlob(pic);
-      if (!blob) {
-        missingPhotos.push(g.titre);
-        if (useIncoming && old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
-        else photo = '';
-      } else {
-        if (mode === 'server') photo = await savePhoto(current.id, current.titre, current.console, blob);
-        else {
-          const ext = /webp/i.test(blob.type) ? '.webp' : /png/i.test(blob.type) ? '.png' : '.jpg';
-          const key = `${current.id}-${Date.now().toString(36)}${ext}`;
-          await idbPut(key, blob);
-          if (!localPhotos.has(key)) localPhotos.set(key, URL.createObjectURL(blob));
-          photo = PHOTO_PREFIX + key;
-        }
-        pictures++;
+      if (mode === 'server') photo = await savePhoto(current.id, current.titre, current.console, pic);
+      else {
+        const ext = /webp/i.test(pic.type) ? '.webp' : /png/i.test(pic.type) ? '.png' : '.jpg';
+        const key = `${current.id}-${Date.now().toString(36)}${ext}`;
+        await idbPut(key, pic);
+        if (!localPhotos.has(key)) localPhotos.set(key, URL.createObjectURL(pic));
+        photo = PHOTO_PREFIX + key;
       }
+      pictures++;
     } else if (useIncoming && incomingPhoto) {
       if (old && old.photo && await readPhotoBlob(old.photo)) photo = old.photo;
       else { photo = ''; missingPhotos.push(g.titre); }
@@ -618,16 +672,26 @@ function homeView(root) {
   const groups = groupGames();
   const rated = games.filter((g) => g.note > 0);
   const avg = rated.length ? (rated.reduce((s, g) => s + g.note, 0) / rated.length).toFixed(1).replace('.', ',') : '–';
-  root.append(
-    h('section', { class: 'masthead' },
-      h('div', { class: 'mast-copy' },
-        h('h1', { text: 'Ma collection' }),
-        h('p', { class: 'mast-lead', text: 'Tes jeux, console par console.' })),
-      h('dl', { class: 'ledger' },
-        ledgerItem(games.length, 'jeux'),
-        ledgerItem([...groups.values()].filter((l) => l.length).length, 'consoles'),
-        ledgerItem(games.filter((g) => g.notice).length, 'notices'),
-        ledgerItem(avg, 'moyenne'))));
+  const mast = h('section', { class: 'masthead' },
+    h('div', { class: 'mast-copy' },
+      h('h1', { text: 'Ma collection' }),
+      h('p', { class: 'mast-lead', text: 'Tes jeux, console par console.' })));
+  if (games.length) mast.append(h('dl', { class: 'ledger' },
+    ledgerItem(games.length, 'jeux'),
+    ledgerItem([...groups.values()].filter((l) => l.length).length, 'consoles'),
+    ledgerItem(games.filter((g) => g.notice).length, 'notices'),
+    ledgerItem(avg, 'moyenne')));
+  root.append(mast);
+  if (!games.length) {
+    const addFirst = h('button', { class: 'btn accent first-run-action', type: 'button', text: 'Ajouter un premier jeu' });
+    addFirst.addEventListener('click', () => openForm(null));
+    root.append(h('section', { class: 'first-run' },
+      h('div', {},
+        h('h2', { text: 'La collection commence ici.' }),
+        h('p', { text: 'Ajoute un titre et choisis sa console. La photo est facultative : tu pourras la compléter plus tard.' })),
+      addFirst));
+    return;
+  }
 
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Affichage des consoles' });
   [['brand', 'Par marque'], ['count', 'Les plus remplies']].forEach(([m, t]) => {
@@ -737,7 +801,7 @@ function render() {
 
 /* ---------- Fiche de jeu ---------- */
 const dlg = $('#dlg'), form = $('#form');
-let cutJob = 0, cropState = null, cutting = false, saving = false;
+let cutJob = 0, cropState = null, cutEditor = null, cutUndo = [], cutting = false, saving = false;
 let formDirty = false, formBase = '';
 const formSnapshot = () => JSON.stringify([form.titre.value, form.console.value, form.etat.value, form.notice.checked,
   form.description.value, draftNote, draft.path, !!draft.orig, !!draft.cut]);
@@ -753,6 +817,7 @@ function refreshSubmit() {
   if (!btn) return;
   btn.disabled = cutting || saving;
   $('#btnRecut').disabled = cutting || saving;
+  $('#btnEditCut').disabled = cutting || saving;
   btn.textContent = saving ? 'Enregistrement…' : 'Enregistrer';
 }
 function formError(msg) {
@@ -780,6 +845,7 @@ function updatePreview() {
   $('#btnRotL').hidden = !has;
   $('#btnRotR').hidden = !has;
   $('#btnRecut').hidden = !has;
+  $('#btnEditCut').hidden = !has;
 }
 async function ensureCut(force = false) {
   if (!force && (draft.tried || draft.cut)) return;
@@ -819,7 +885,7 @@ async function setPhoto(orig) {
   cutJob++;
   cutting = false;
   refreshSubmit();
-  draft.orig = orig; draft.cut = null; draft.tried = false; draft.path = '';
+  draft.orig = orig; draft.cut = null; draft.editData = null; draft.tried = false; draft.path = '';
   $('#photoStatus').textContent = '';
   updatePreview();
   if (orig && $('#cutToggle').checked) { await ensureCut(); updatePreview(); }
@@ -1052,6 +1118,188 @@ async function cutOut(blob) {
   return b;
 }
 
+function drawCutEditor() {
+  if (!cutEditor) return;
+  const { w, h, source, maskCanvas, maskCtx, maskPixels, canvas, ctx } = cutEditor;
+  maskCtx.putImageData(maskPixels, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(source, 0, 0);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.filter = 'blur(1.2px)';
+  ctx.drawImage(maskCanvas, 0, 0);
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-over';
+  $('#cutUndo').disabled = !cutUndo.length;
+  $('#cutEditorStatus').textContent = cutEditor.message;
+}
+async function openCutEditor() {
+  if (cutting || saving || cutEditor) return;
+  const button = $('#btnEditCut');
+  button.disabled = true;
+  try {
+    let source = draft.orig;
+    if (!source && draft.path) source = await readPhotoBlob(draft.path);
+    if (!source) throw new Error('Photo inaccessible. Réimporte-la avant de la retoucher.');
+    const img = await uprightImage(source);
+    const [iw, ih] = imgDims(img);
+    const scale = Math.min(1, 900 / Math.max(iw, ih));
+    const w = Math.max(8, Math.round(iw * scale)), h = Math.max(8, Math.round(ih * scale));
+    const base = document.createElement('canvas');
+    base.width = w; base.height = h;
+    const baseCtx = base.getContext('2d', { willReadFrequently: true });
+    baseCtx.drawImage(img, 0, 0, w, h);
+    const basePixels = baseCtx.getImageData(0, 0, w, h);
+    let mask = new Uint8Array(w * h);
+    for (let i = 0; i < mask.length; i++) mask[i] = basePixels.data[i * 4 + 3];
+    const savedEdit = draft.editData && draft.editData.sourceOrig === draft.orig
+      && draft.editData.sourcePath === draft.path && draft.editData.w === w && draft.editData.h === h
+      ? new Uint8Array(draft.editData.mask) : null;
+    let message = 'Efface le fond ou restaure une partie du jeu au pinceau.';
+    const detectScale = Math.min(1, 520 / Math.max(iw, ih));
+    const dw = Math.max(8, Math.round(iw * detectScale)), dh = Math.max(8, Math.round(ih * detectScale));
+    const small = document.createElement('canvas');
+    small.width = dw; small.height = dh;
+    const smallCtx = small.getContext('2d', { willReadFrequently: true });
+    smallCtx.fillStyle = '#fff';
+    smallCtx.fillRect(0, 0, dw, dh);
+    smallCtx.drawImage(img, 0, 0, dw, dh);
+    const pixels = smallCtx.getImageData(0, 0, dw, dh);
+    const detected = Detour.detect(pixels.data, dw, dh);
+    if (detected) {
+      if (detected.holes.some((v) => v)) {
+        inpaintHoles(pixels.data, detected.mask, detected.holes, dw, dh);
+        const overlay = document.createElement('canvas');
+        overlay.width = dw; overlay.height = dh;
+        const overlayCtx = overlay.getContext('2d');
+        for (let i = 0; i < detected.holes.length; i++) {
+          pixels.data[i * 4 + 3] = detected.holes[i] ? 255 : 0;
+        }
+        overlayCtx.putImageData(pixels, 0, 0);
+        baseCtx.drawImage(overlay, 0, 0, w, h);
+      }
+      if (!savedEdit) {
+        for (let y = 0; y < h; y++) {
+          const sy = Math.min(dh - 1, Math.floor(y * dh / h));
+          for (let x = 0; x < w; x++) {
+            const sx = Math.min(dw - 1, Math.floor(x * dw / w));
+            const p = sy * dw + sx;
+            mask[y * w + x] = detected.mask[p] || detected.holes[p] ? 255 : 0;
+          }
+        }
+      }
+      message = 'Le détourage automatique est prêt. Efface le fond restant ou restaure les bords du jeu.';
+    } else {
+      message = 'Aucun fond repéré automatiquement. Tu peux quand même effacer le fond au pinceau.';
+    }
+    if (savedEdit) mask = savedEdit;
+    const canvas = $('#cutEditCanvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = w; maskCanvas.height = h;
+    const maskCtx = maskCanvas.getContext('2d');
+    const maskPixels = maskCtx.createImageData(w, h);
+    for (let i = 0; i < mask.length; i++) {
+      const p = i * 4;
+      maskPixels.data[p] = maskPixels.data[p + 1] = maskPixels.data[p + 2] = 255;
+      maskPixels.data[p + 3] = mask[i];
+    }
+    cutEditor = { source: base, mask, w, h, canvas, ctx, maskCanvas, maskCtx, maskPixels, tool: 'erase', brush: 34, drawing: false, last: null, message,
+      sourceOrig: draft.orig, sourcePath: draft.path };
+    cutUndo = [];
+    $('#cutBrush').value = '34';
+    $('#cutBrushValue').textContent = '34 px';
+    $('#cutToolErase').setAttribute('aria-pressed', 'true');
+    $('#cutToolRestore').setAttribute('aria-pressed', 'false');
+    $('#photoControls').hidden = true;
+    $('#preview').hidden = true;
+    $('#cutEditor').hidden = false;
+    cutEditor.brush = 17 * w / Math.max(1, canvas.getBoundingClientRect().width);
+    drawCutEditor();
+  } catch (err) {
+    formError(err.message || 'Impossible d’ouvrir la retouche.');
+  } finally { button.disabled = false; }
+}
+function closeCutEditor() {
+  cutEditor = null;
+  cutUndo = [];
+  $('#cutEditor').hidden = true;
+  $('#photoControls').hidden = false;
+  updatePreview();
+}
+function stampCutEditor(x, y) {
+  if (!cutEditor) return;
+  const { w, h, mask, brush, tool } = cutEditor;
+  const radius = brush;
+  const x0 = Math.max(0, Math.floor(x - radius)), x1 = Math.min(w - 1, Math.ceil(x + radius));
+  const y0 = Math.max(0, Math.floor(y - radius)), y1 = Math.min(h - 1, Math.ceil(y + radius));
+  const value = tool === 'erase' ? 0 : 255;
+  for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+    const dx = px - x, dy = py - y;
+    if (dx * dx + dy * dy <= radius * radius) {
+      const i = py * w + px;
+      if (mask[i] !== value) {
+        mask[i] = value;
+        cutEditor.maskPixels.data[i * 4 + 3] = value;
+      }
+    }
+  }
+}
+function paintCutStroke(from, to) {
+  if (!cutEditor) return;
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / Math.max(2, cutEditor.brush * 0.3)));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    stampCutEditor(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
+  }
+  cutEditor.last = to;
+  drawCutEditor();
+}
+function undoCutStroke() {
+  if (!cutEditor || !cutUndo.length) return;
+  cutEditor.mask = cutUndo.pop();
+  for (let i = 0; i < cutEditor.mask.length; i++) cutEditor.maskPixels.data[i * 4 + 3] = cutEditor.mask[i];
+  drawCutEditor();
+}
+async function saveCutEditor() {
+  if (!cutEditor) return;
+  const { w, h, source, mask, sourceOrig, sourcePath } = cutEditor;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (mask[y * w + x] < 128) continue;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  if (x1 <= x0 || y1 <= y0) {
+    formError('Tout le jeu est effacé. Restaure une zone ou annule la retouche.');
+    return;
+  }
+  const margin = Math.round(0.025 * Math.max(w, h));
+  x0 = Math.max(0, x0 - margin); y0 = Math.max(0, y0 - margin);
+  x1 = Math.min(w, x1 + 1 + margin); y1 = Math.min(h, y1 + 1 + margin);
+  const scale = Math.min(1, 900 / Math.max(x1 - x0, y1 - y0));
+  const outW = Math.max(1, Math.round((x1 - x0) * scale)), outH = Math.max(1, Math.round((y1 - y0) * scale));
+  const out = document.createElement('canvas');
+  out.width = outW; out.height = outH;
+  const ctx = out.getContext('2d');
+  ctx.filter = 'blur(1.2px)';
+  ctx.drawImage(cutEditor.maskCanvas, x0, y0, x1 - x0, y1 - y0, 0, 0, outW, outH);
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.drawImage(source, x0, y0, x1 - x0, y1 - y0, 0, 0, outW, outH);
+  const toBlob = (type) => new Promise((resolve) => out.toBlob(resolve, type, 0.9));
+  let blob = await toBlob('image/webp');
+  if (!blob) blob = await toBlob('image/png');
+  if (!blob) throw new Error('Impossible d’enregistrer le détourage.');
+  draft.cut = blob;
+  draft.tried = true;
+  draft.editData = { mask: new Uint8Array(mask), w, h, sourceOrig, sourcePath };
+  $('#cutToggle').checked = true;
+  localStorage.setItem('detour', '1');
+  closeCutEditor();
+  $('#photoStatus').textContent = 'Détourage retouché. Vérifie le résultat avant d’enregistrer.';
+  formDirty = true;
+}
+
 /* ---------- Recadrage manuel (utile quand le détourage rate) ---------- */
 function closeCrop(showZone = true) {
   $('#crop').hidden = true;
@@ -1178,6 +1426,7 @@ function paintStars() {
   }
 }
 function openForm(g, presetConsole) {
+  closeCutEditor();
   closeCrop();
   $('#drop').hidden = false;
   cutting = false; saving = false;
@@ -1274,10 +1523,62 @@ $('#btnRecut').addEventListener('click', async () => {
   if (!draft.orig && !draft.path) return;
   $('#cutToggle').checked = true;
   localStorage.setItem('detour', '1');
-  draft.cut = null;
+  draft.cut = null; draft.editData = null;
   await ensureCut(true);
   updatePreview();
 });
+$('#btnEditCut').addEventListener('click', openCutEditor);
+$('#cutToolErase').addEventListener('click', () => {
+  if (!cutEditor) return;
+  cutEditor.tool = 'erase';
+  $('#cutToolErase').setAttribute('aria-pressed', 'true');
+  $('#cutToolRestore').setAttribute('aria-pressed', 'false');
+});
+$('#cutToolRestore').addEventListener('click', () => {
+  if (!cutEditor) return;
+  cutEditor.tool = 'restore';
+  $('#cutToolErase').setAttribute('aria-pressed', 'false');
+  $('#cutToolRestore').setAttribute('aria-pressed', 'true');
+});
+$('#cutBrush').addEventListener('input', (e) => {
+  if (!cutEditor) return;
+  cutEditor.brush = Number(e.target.value) * cutEditor.w / (2 * Math.max(1, $('#cutEditCanvas').getBoundingClientRect().width));
+  $('#cutBrushValue').textContent = `${e.target.value} px`;
+});
+$('#cutUndo').addEventListener('click', undoCutStroke);
+$('#cutEditCancel').addEventListener('click', closeCutEditor);
+$('#cutEditApply').addEventListener('click', async () => {
+  const button = $('#cutEditApply');
+  button.disabled = true;
+  try { await saveCutEditor(); }
+  catch (err) { formError(err.message || 'Impossible d’enregistrer le détourage.'); }
+  finally { button.disabled = false; }
+});
+const cutCanvas = $('#cutEditCanvas');
+cutCanvas.addEventListener('pointerdown', (e) => {
+  if (!cutEditor) return;
+  e.preventDefault();
+  cutUndo.push(new Uint8Array(cutEditor.mask));
+  if (cutUndo.length > 12) cutUndo.shift();
+  cutEditor.drawing = true;
+  const rect = cutCanvas.getBoundingClientRect();
+  const point = { x: (e.clientX - rect.left) * cutEditor.w / rect.width, y: (e.clientY - rect.top) * cutEditor.h / rect.height };
+  cutEditor.last = point;
+  paintCutStroke(point, point);
+  try { cutCanvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+});
+cutCanvas.addEventListener('pointermove', (e) => {
+  if (!cutEditor || !cutEditor.drawing) return;
+  const rect = cutCanvas.getBoundingClientRect();
+  const point = { x: (e.clientX - rect.left) * cutEditor.w / rect.width, y: (e.clientY - rect.top) * cutEditor.h / rect.height };
+  paintCutStroke(cutEditor.last, point);
+});
+['pointerup', 'pointercancel'].forEach((name) => cutCanvas.addEventListener(name, (e) => {
+  if (!cutEditor) return;
+  cutEditor.drawing = false;
+  cutEditor.last = null;
+  try { cutCanvas.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+}));
 $('#cutToggle').addEventListener('change', async (e) => {
   localStorage.setItem('detour', e.target.checked ? '1' : '0');
   if (e.target.checked) await ensureCut();
@@ -1342,6 +1643,7 @@ dlg.addEventListener('cancel', (e) => { if (!confirmCloseForm()) e.preventDefaul
 dlg.addEventListener('close', () => {
   formDirty = false;
   closeCrop(false);
+  closeCutEditor();
   cutJob++;
   cutting = false;
   saving = false;
@@ -1515,7 +1817,12 @@ async function fetchBackup(url) {
   if (u.pathname === '/' || u.pathname === '/index.html') u.pathname = '/api/export';
   const r = await fetch(u.toString(), { mode: 'cors', cache: 'no-store' });
   if (!r.ok) throw new Error(r.status === 403 ? 'Lien invalide ou expiré : réaffiche le QR sur l’autre appareil.' : `Téléchargement impossible (${r.status}).`);
-  return await r.json();
+  const length = Number(r.headers.get('content-length'));
+  if (Number.isFinite(length) && length > MAX_BACKUP_BYTES) throw new Error('Cette sauvegarde dépasse la taille maximale autorisée.');
+  const text = await r.text();
+  if (text.length > MAX_BACKUP_BYTES) throw new Error('Cette sauvegarde dépasse la taille maximale autorisée.');
+  try { return JSON.parse(text); }
+  catch { throw new Error('La sauvegarde reçue n’est pas un JSON valide. Aucun changement n’a été effectué.'); }
 }
 async function receiveFrom(url) {
   syncNotice('Téléchargement des données…');
@@ -1608,9 +1915,10 @@ $('#syncImport').addEventListener('change', async (e) => {
   e.target.value = '';
   if (!f) return;
   try {
+    if (f.size > MAX_BACKUP_BYTES) throw new Error('Cette sauvegarde dépasse la taille maximale autorisée.');
     syncNotice('Lecture du fichier…');
-    await applyImport(JSON.parse(await f.text()), 'Import');
-  } catch (err) { syncNotice(err.message === 'Unexpected token' ? 'Ce fichier n’est pas une sauvegarde valide.' : err.message, 'bad'); }
+    await applyImport(await f.text(), 'Import');
+  } catch (err) { syncNotice(err.message, 'bad'); }
 });
 $('#syncGo').addEventListener('click', async () => {
   const url = $('#syncUrl').value.trim();
